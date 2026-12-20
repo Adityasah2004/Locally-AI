@@ -1,0 +1,18 @@
+# Publish only code, config and guides. Everything personal or huge stays on this laptop.
+/*
+!/.gitignore
+!/README.md
+!/SETUP.md
+!/ROADMAP.md
+!/models.ini
+!/ask.py
+!/download-models.sh
+!/download-gen.sh
+!/download-voice.sh
+!/bin/
+!/ui/
+!/tools/
+!/cloud/
+/tools/__pycache__/
+/cloud/*.log
+*.log

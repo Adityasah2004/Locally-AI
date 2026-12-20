@@ -1,0 +1,75 @@
+#!/bin/bash
+# llm — control the Locally AI stack
+#   llm start | stop | restart | status | open | models | log
+#   models server : llama.cpp router on :8080 (also serves the chat page from ~/AI/ui)
+#   tools helper  : web search / page reader on :8090 (~/AI/tools/server.py)
+#   search engine : SearXNG in Docker on :8888 (optional; started if Docker is available)
+SERVER=~/AI/llama.cpp/build/bin/llama-server
+PRESETS=~/AI/models.ini
+LOG=~/AI/server.log
+PORT=8080
+
+running()       { pgrep -f "llama-server --models-preset" >/dev/null; }
+tools_running() { pgrep -f "AI/tools/server.py" >/dev/null; }
+docker_ok()     { command -v docker >/dev/null && docker info >/dev/null 2>&1; }
+
+start_search() {
+  docker_ok || { echo "  search: Docker not running → web search falls back to DuckDuckGo (often blocked)"; return; }
+  if docker ps --format '{{.Names}}' | grep -qx searxng; then echo "  search: SearXNG running"; return; fi
+  if docker ps -a --format '{{.Names}}' | grep -qx searxng; then docker start searxng >/dev/null && echo "  search: SearXNG started"; return; fi
+  echo "  search: run 'llm setup-search' once to install SearXNG"
+}
+
+case "${1:-status}" in
+  start)
+    if running; then echo "Models already running → http://localhost:$PORT"
+    else
+      cd ~/AI && nohup "$SERVER" --models-preset "$PRESETS" --models-max 1 \
+        --host 127.0.0.1 --port $PORT --path ~/AI/ui > "$LOG" 2>&1 &
+      for i in $(seq 1 20); do curl -s localhost:$PORT/health >/dev/null && break; sleep 0.5; done
+      echo "Models started → http://localhost:$PORT"
+    fi
+    if ! tools_running; then nohup python3 -I ~/AI/tools/server.py > ~/AI/tools.log 2>&1 & echo "  tools: helper started"; fi
+    start_search ;;
+  stop)
+    if pkill -f "llama-server --models-preset"; then
+      for i in $(seq 1 40); do running || break; sleep 0.25; done   # wait for full exit
+      echo "Models stopped"
+    else echo "Models not running"; fi
+    pkill -f "AI/tools/server.py" && echo "  tools: stopped"
+    pkill -f "whisper.cpp/build/bin/whisper-server" && echo "  voice: stopped"
+    pkill -f "AI/tools/tts.py" && echo "  speech: stopped"
+    pkill -f "AI/sdcpp/build/bin/sd-cli" && echo "  image/video job: stopped"
+    pkill -f "AI/tools/browser.py" && echo "  browser control: stopped"
+    docker_ok && docker stop searxng >/dev/null 2>&1 && echo "  search: SearXNG stopped"
+    [ -n "${KEEP_CLOUD:-}" ] || { colab sessions 2>/dev/null | grep -q '^\[lai\]' && ~/AI/cloud/cloud.sh stop >/dev/null 2>&1 && echo "  Colab GPU: released"; } ;;
+  restart) KEEP_CLOUD=1 "$0" stop; sleep 1; "$0" start ;;
+  cloud) ~/AI/cloud/cloud.sh "${2:-status}" ;;
+  status)
+    running && echo "Models: running → http://localhost:$PORT" || echo "Models: not running (llm start)"
+    tools_running && echo "Tools:  running" || echo "Tools:  not running"
+    docker_ok && docker ps --format '{{.Names}}' | grep -qx searxng && echo "Search: SearXNG running" || echo "Search: SearXNG not running"
+    curl -sf -m 3 127.0.0.1:8180/health >/dev/null && echo "Colab:  connected (T4) → http://127.0.0.1:8180" || echo "Colab:  not connected (llm cloud start)" ;;
+  setup-search)
+    docker_ok || { echo "Docker isn't running. First: sudo systemctl enable --now docker.socket"; exit 1; }
+    mkdir -p ~/AI/searxng
+    if [ ! -f ~/AI/searxng/settings.yml ]; then
+      cat > ~/AI/searxng/settings.yml <<EOF
+use_default_settings: true
+server:
+  secret_key: "$(head -c 32 /dev/urandom | base64 | tr -dc 'a-zA-Z0-9')"
+  limiter: false
+  image_proxy: false
+search:
+  formats: [html, json]
+  safe_search: 0
+EOF
+    fi
+    docker rm -f searxng >/dev/null 2>&1
+    docker run -d --name searxng --restart unless-stopped -p 127.0.0.1:8888:8080 \
+      -v ~/AI/searxng:/etc/searxng:Z docker.io/searxng/searxng:latest >/dev/null && echo "SearXNG installed → http://localhost:8888" ;;
+  open)    running || "$0" start; xdg-open "http://localhost:$PORT" >/dev/null 2>&1 & ;;
+  models)  curl -s localhost:$PORT/v1/models | python3 -I -c 'import sys,json; [print(" ", m["id"]) for m in json.load(sys.stdin)["data"]]' ;;
+  log)     tail -f "$LOG" ;;
+  *)       echo "usage: llm start|stop|restart|status|open|models|log|setup-search|cloud [start|stop|status]" ;;
+esac
