@@ -17,20 +17,17 @@ Endpoints (127.0.0.1:8090, JSON):
   POST /gen/start {"kind": "image"|"video", "prompt", "quality", "shape", "seed", "image"(data URL)} -> {"job": {...}}
   GET  /gen/jobs | /gen/job?id= | /gen/status ;  POST /gen/cancel {"id"} ;  GET /outputs/<date>/<file>
   POST /browser {"op": open|read|click|type|scroll|back|screenshot|close, ...}   (visible Chrome, own profile)
+  POST /planner/<op>      -> notes, to-dos, calendar, scheduled tasks, inbox sorting, compare votes (see planner.py)
   GET  /connectors ; POST /connectors/gmail {"address","app_password"} | /connectors/gmail/remove
-  POST /gmail/search {"query","max"} | /gmail/read {"id"} | /gmail/draft {...} | /gmail/send {..., "confirmed": true}
+  POST /gmail/search {"query","max"} | /gmail/read {"id"} | /gmail/draft {...} | /gmail/send {..., "confirmed": true}   (every connected mail account, see mailer.py)
+  POST /connectors/mail {"address","password","imap_host",...} | /connectors/mail/guess {"address"} | /connectors/mail/remove {"id"}
   GET  /mcp ; POST /mcp/add {"name","command","env"} | /mcp/remove | /mcp/update {"id","enabled","trust"} | /mcp/call {"server","tool","arguments"}   (Kokoro, via ~/AI/tools/tts.py in ~/AI/venv)
 
 Only standard library. Refuses localhost / private-network URLs so the model
 can't be used to poke at your own machine or LAN.
 """
-import email
-import email.header
-import email.policy
 import hashlib
-import imaplib
 import shlex
-import smtplib
 import ipaddress
 import os
 import pathlib
@@ -38,8 +35,10 @@ import json
 import re
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
+from concurrent.futures import ThreadPoolExecutor
 import time
 import uuid
 import base64
@@ -48,11 +47,17 @@ import xml.etree.ElementTree as ET
 import urllib.parse
 import urllib.error
 import urllib.request
-from email.message import EmailMessage
-from email.utils import getaddresses, make_msgid, parseaddr
-from html import unescape
+from html import escape, unescape
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))     # python -I leaves this folder out
+import advisor  # noqa: E402,F401
+import installer  # noqa: E402
+import mailer  # noqa: E402
+import market  # noqa: E402
+import planner  # noqa: E402
+import radar  # noqa: E402,F401
 
 HOST, PORT = "127.0.0.1", 8090
 ALLOWED_ORIGINS = {"http://localhost:8080", "http://127.0.0.1:8080"}
@@ -338,7 +343,7 @@ def import_skills(url: str):
         if len(text.encode()) > MAX_IMPORT_BYTES:
             continue
         meta, body = parse_frontmatter(text)
-        if not body.strip():
+        if not body.strip() or market.check(text)[0]:       # empty, or it tries to trick the model
             continue
         name = meta.get("name") or raw.rstrip("/").split("/")[-2]
         slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:60] or "skill"
@@ -1113,188 +1118,22 @@ def conn_save(c):
 def connectors_public():
     c = conn_load()
     g = c.get("gmail") or {}
-    return {"gmail": {"connected": bool(g.get("address")), "address": g.get("address", "")},
+    return {"gmail": {"connected": bool(g.get("address")), "address": g.get("address", "")}, "mail": mailer.public(),
+            "google": bool(c.get("google")), "caldav": [{"id": a["id"], "name": a["name"], "user": a["user"]} for a in c.get("caldav") or []],
             "mcp": mcp_list()}
 
 
-# ---------------- Gmail (IMAP read/search/draft, SMTP send after the user approves) ----------------
-def _gmail_creds():
-    g = conn_load().get("gmail") or {}
-    if not g.get("address") or not g.get("app_password"):
-        raise ValueError("Gmail isn't connected yet — open Settings → Connectors")
-    return g["address"], g["app_password"]
-
-
-def _imap():
-    addr, pw = _gmail_creds()
-    m = imaplib.IMAP4_SSL("imap.gmail.com", 993, timeout=20)
-    try:
-        m.login(addr, pw)
-    except imaplib.IMAP4.error:
-        raise ValueError("Gmail refused the login — check the address and the 16-letter app password")
-    return m
-
-
-def _special(m, flag):
-    typ, data = m.list()
-    for line in data or []:
-        s = line.decode("utf-8", "replace")
-        if flag in s:
-            name = s.rsplit(' "/" ', 1)[-1].strip()
-            return name if name.startswith('"') else f'"{name}"'
-    return '"[Gmail]/All Mail"' if flag == "\\All" else '"[Gmail]/Drafts"'
-
-
-def _hdr(v):
-    try:
-        return str(email.header.make_header(email.header.decode_header(v or "")))
-    except Exception:
-        return v or ""
-
-
-def _body_text(msg):
-    plain = html = None
-    attachments = []
-    for part in msg.walk() if msg.is_multipart() else [msg]:
-        if part.is_multipart():
-            continue
-        disp = (part.get("Content-Disposition") or "").lower()
-        if "attachment" in disp:
-            attachments.append(part.get_filename() or "file")
-            continue
-        try:
-            payload = part.get_content()
-        except Exception:
-            continue
-        if part.get_content_type() == "text/plain" and plain is None:
-            plain = payload
-        elif part.get_content_type() == "text/html" and html is None:
-            html = payload
-    if plain is None and html:
-        ex = TextExtractor()
-        ex.feed(html)
-        plain = unescape("".join(ex.parts))
-    return re.sub(r"\n{3,}", "\n\n", (plain or "").strip()), attachments
-
-
-def _summary(uid, raw):
-    msg = email.message_from_bytes(raw, policy=email.policy.default)
-    body, att = _body_text(msg)
-    return {"id": uid, "from": _hdr(msg["From"]), "to": _hdr(msg["To"]), "subject": _hdr(msg["Subject"]),
-            "date": msg["Date"] or "", "snippet": re.sub(r"\s+", " ", body)[:220], "attachments": att}
-
-
-def gmail_search(d):
-    query = str(d.get("query") or "in:inbox").strip()[:300]
-    n = max(1, min(15, int(d.get("max") or 8)))
-    m = _imap()
-    try:
-        m.select(_special(m, "\\All"), readonly=True)
-        typ, data = m.uid("SEARCH", "X-GM-RAW", '"' + query.replace("\\", "").replace('"', "'") + '"')
-        uids = (data[0] or b"").split()[-n:][::-1]
-        out = []
-        for u in uids:
-            typ, msg = m.uid("FETCH", u, "(BODY.PEEK[]<0.120000>)")
-            raw = next((x[1] for x in msg if isinstance(x, tuple)), b"")
-            out.append(_summary(u.decode(), raw))
-        return {"query": query, "count": len(out), "messages": out}
-    finally:
-        m.logout()
-
-
-def gmail_read(d):
-    uid = re.sub(r"\D", "", str(d.get("id", "")))
-    if not uid:
-        raise ValueError("which email? give its id from email_search")
-    m = _imap()
-    try:
-        m.select(_special(m, "\\All"), readonly=True)
-        typ, msg = m.uid("FETCH", uid, "(BODY.PEEK[]<0.400000>)")
-        raw = next((x[1] for x in msg if isinstance(x, tuple)), None)
-        if not raw:
-            raise ValueError("email not found")
-        em = email.message_from_bytes(raw, policy=email.policy.default)
-        body, att = _body_text(em)
-        return {"id": uid, "from": _hdr(em["From"]), "to": _hdr(em["To"]), "cc": _hdr(em["Cc"]), "subject": _hdr(em["Subject"]),
-                "date": em["Date"] or "", "message_id": em["Message-ID"] or "", "body": body[:8000], "attachments": att}
-    finally:
-        m.logout()
-
-
-def _build(d):
-    addr, _ = _gmail_creds()
-    to = [a for _, a in getaddresses([str(d.get("to", ""))]) if "@" in a]
-    if not to:
-        raise ValueError("who should it go to? give an email address")
-    msg = EmailMessage()
-    msg["From"], msg["To"] = addr, ", ".join(to)
-    if d.get("cc"):
-        msg["Cc"] = ", ".join(a for _, a in getaddresses([str(d["cc"])]) if "@" in a)
-    msg["Subject"] = str(d.get("subject", ""))[:300]
-    msg["Message-ID"] = make_msgid(domain=addr.split("@")[-1])
-    if d.get("in_reply_to"):
-        msg["In-Reply-To"] = msg["References"] = str(d["in_reply_to"])[:500]
-    msg.set_content(str(d.get("body", ""))[:20000])
-    return msg
-
-
-def gmail_draft(d):
-    msg = _build(d)
-    m = _imap()
-    try:
-        typ, _ = m.append(_special(m, "\\Drafts"), "(\\Draft)", imaplib.Time2Internaldate(time.time()), msg.as_bytes())
-        if typ != "OK":
-            raise RuntimeError("Gmail didn't accept the draft")
-        return {"saved_draft": True, "to": msg["To"], "subject": msg["Subject"]}
-    finally:
-        m.logout()
-
-
-def gmail_send(d):
-    if d.get("confirmed") is not True:      # the page sets this only after the user clicks Send
-        raise ValueError("sending needs the user's approval")
-    msg = _build(d)
-    addr, pw = _gmail_creds()
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
-        s.login(addr, pw)
-        s.send_message(msg)
-    return {"sent": True, "to": msg["To"], "subject": msg["Subject"]}
-
-
-def gmail_connect(d):
-    addr = parseaddr(str(d.get("address", "")))[1].strip().lower()
-    pw = re.sub(r"\s+", "", str(d.get("app_password", "")))
-    if "@" not in addr or len(pw) < 12:
-        raise ValueError("enter your Gmail address and the 16-letter app password")
-    m = imaplib.IMAP4_SSL("imap.gmail.com", 993, timeout=20)
-    try:
-        m.login(addr, pw)
-    except imaplib.IMAP4.error:
-        raise ValueError("Gmail refused the login. Use an app password (not your normal password); it needs 2-Step Verification on.")
-    finally:
-        try:
-            m.logout()
-        except Exception:
-            pass
-    with _conn_lock:
-        c = conn_load()
-        c["gmail"] = {"address": addr, "app_password": pw}
-        conn_save(c)
-    return {"connected": True, "address": addr}
-
-
-def gmail_remove():
-    with _conn_lock:
-        c = conn_load()
-        c.pop("gmail", None)
-        conn_save(c)
-    return {"connected": False}
+def _html_text(html):
+    ex = TextExtractor()
+    ex.feed(html)
+    return "".join(ex.parts)
 
 
 # ---------------- MCP client (stdio servers the user adds in Settings) ----------------
 MCP_PROTOCOL = "2025-06-18"
 _mcp = {}            # id -> MCPServer
 _mcp_lock = threading.Lock()
+_spawner = ThreadPoolExecutor(1)      # sandboxes end with the thread that started them, so one lasting thread starts them all
 
 
 class MCPServer:
@@ -1305,10 +1144,13 @@ class MCPServer:
     def start(self):
         if self.proc and self.proc.poll() is None:
             return
-        argv = shlex.split(self.cfg["command"])
-        env = {**os.environ, **(self.cfg.get("env") or {})}
+        if self.cfg.get("sandbox"):           # from the marketplace: see market.py
+            argv, env = market.sandbox(self.cfg), {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "XDG_RUNTIME_DIR")}
+        else:
+            argv, env = shlex.split(self.cfg["command"]), {**os.environ, **(self.cfg.get("env") or {})}
         log = open(HOME / "AI" / f"mcp-{self.cfg['id']}.log", "ab")
-        self.proc = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, env=env, cwd=str(HOME))
+        with log:
+            self.proc = _spawner.submit(subprocess.Popen, argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, env=env, cwd=str(HOME)).result()
         threading.Thread(target=self._reader, daemon=True).start()
         self.request("initialize", {"protocolVersion": MCP_PROTOCOL, "capabilities": {},
                                     "clientInfo": {"name": "locally-ai", "version": "1.0"}}, timeout=60)
@@ -1358,9 +1200,38 @@ class MCPServer:
             raise RuntimeError(f"{self.cfg['name']}: {box['error'].get('message', 'error')}")
         return box.get("result", {})
 
+    @property
+    def running(self):
+        return bool(self.proc and self.proc.poll() is None)
+
     def stop(self):
         if self.proc and self.proc.poll() is None:
             self.proc.terminate()
+
+
+def mcp_restart(cfg):
+    """Start a server with this configuration and return it; used when an app is connected."""
+    with _mcp_lock:
+        old = _mcp.pop(cfg["id"], None)
+    if old:
+        old.stop()
+    srv = _mcp_server(cfg)
+    try:
+        srv.start()
+    except Exception:
+        srv.stop()
+        raise
+    return srv
+
+
+def mcp_drop(sid):
+    srv = _mcp.pop(sid, None)
+    if srv:
+        srv.stop()
+    try:
+        (HOME / "AI" / f"mcp-{sid}.log").unlink()
+    except OSError:
+        pass
 
 
 def _mcp_cfgs():
@@ -1371,7 +1242,7 @@ def _mcp_server(cfg):
     with _mcp_lock:
         srv = _mcp.get(cfg["id"])
         if not srv:
-            srv = _mcp[cfg["id"]] = MCPServer(cfg)
+            srv = _mcp[cfg["id"]] = (market.Remote if cfg.get("url") else MCPServer)(cfg)
         srv.cfg = cfg
     return srv
 
@@ -1380,17 +1251,21 @@ def mcp_list(start=False):
     out = []
     for cfg in _mcp_cfgs():
         srv = _mcp_server(cfg)
-        if start and cfg.get("enabled", True) and not (srv.proc and srv.proc.poll() is None):
+        if start and cfg.get("enabled", True) and not srv.running and time.time() - getattr(srv, "failed", 0) > 60:
             try:
                 srv.start()
+                srv.failed = 0
+            except market.NeedsSignIn:
+                srv.error, srv.failed = "Signed out. Connect it again.", time.time()
             except Exception as e:
-                srv.error = str(e)[:300]
+                srv.error, srv.failed = str(e)[:300], time.time()      # not tried again for a minute
                 srv.stop()
-        running = bool(srv.proc and srv.proc.poll() is None)
+        running, off = srv.running, set(cfg.get("off") or [])
         out.append({"id": cfg["id"], "name": cfg["name"], "command": cfg["command"], "enabled": cfg.get("enabled", True),
-                    "trust": cfg.get("trust", False), "running": running, "error": srv.error,
+                    "trust": cfg.get("trust", False), "running": running, "app": cfg.get("app", ""), "logo": market.logo_of(cfg), "about": cfg.get("about", ""), "official": cfg.get("official"), "online": bool(cfg.get("url")),
+                    "folders": (cfg.get("sandbox") or {}).get("folders") or [], "sandboxed": bool(cfg.get("sandbox")), "version": cfg.get("version", ""), "error": srv.error,
                     "env_keys": sorted((cfg.get("env") or {}).keys()),
-                    "tools": [{"name": t["name"], "description": (t.get("description") or "")[:400],
+                    "tools": [{"name": t["name"], "description": (t.get("description") or "")[:400], "on": t["name"] not in off, "cost": market.cost(t), "reads": bool((t.get("annotations") or {}).get("readOnlyHint")),
                                "inputSchema": t.get("inputSchema") or {"type": "object", "properties": {}}} for t in srv.tools] if running else []})
     return out
 
@@ -1430,8 +1305,10 @@ def mcp_update(d):
                 for k in ("enabled", "trust"):
                     if k in d:
                         cfg[k] = bool(d[k])
-                if not cfg.get("enabled", True) and cfg["id"] in _mcp:
-                    _mcp[cfg["id"]].stop()
+                if cfg["id"] in _mcp:
+                    _mcp[cfg["id"]].failed = 0
+                    if not cfg.get("enabled", True):
+                        _mcp[cfg["id"]].stop()
         conn_save(c)
     return {"servers": mcp_list(start=True)}
 
@@ -1452,7 +1329,9 @@ def mcp_call(d):
     if not cfg or not cfg.get("enabled", True):
         raise ValueError("that connector isn't available")
     srv = _mcp_server(cfg)
-    if not (srv.proc and srv.proc.poll() is None):
+    if str(d.get("tool", "")) in (cfg.get("off") or []):
+        raise ValueError("that tool is switched off")
+    if not srv.running:
         srv.start()
     r = srv.request("tools/call", {"name": str(d.get("tool", "")), "arguments": d.get("arguments") or {}}, timeout=120)
     parts = []
@@ -1499,6 +1378,17 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(400, {"error": "missing q"})
                 n = max(1, min(10, int((q.get("n") or ["6"])[0])))
                 return self._send(200, {"query": query, "results": search(query, n)})
+            if u.path == "/logo":
+                pic = market.logo((q.get("k") or [""])[0])
+                self.send_response(200 if pic else 404)
+                self.send_header("Content-Type", pic[1] if pic else "text/plain")
+                self.send_header("Content-Length", str(len(pic[0]) if pic else 0))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header("Cache-Control", "private, max-age=" + ("604800" if pic else "600"))
+                self.end_headers()
+                if pic:
+                    self.wfile.write(pic[0])
+                return
             if u.path.startswith("/outputs/"):
                 return self._send_file(safe_output(u.path[len("/outputs/"):]))
             if u.path == "/docs/get":
@@ -1524,6 +1414,10 @@ class Handler(BaseHTTPRequestHandler):
                             meta = {}
                         items.append({**meta, "url": "/outputs/" + media.relative_to(OUT_DIR).as_posix(), "time": int(media.stat().st_mtime)})
                 return self._send(200, {"items": items, "folder": str(OUT_DIR)})
+            if u.path == "/oauth/google":
+                return self._oauth_done(lambda: planner.google_finish({k: v[0] for k, v in q.items()}) and "Google Calendar")
+            if u.path == "/oauth/mcp":
+                return self._oauth_done(lambda: market.finish({k: v[0] for k, v in q.items()}))
             if u.path == "/connectors":
                 return self._send(200, connectors_public())
             if u.path == "/mcp":
@@ -1540,6 +1434,19 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
         except Exception as e:  # report the problem to the model instead of crashing
             self._send(200, {"error": f"{type(e).__name__}: {e}"})
+
+    def _oauth_done(self, finish):
+        try:
+            title, text = f"{finish()} is connected", "You can close this tab and go back to Locally AI."
+        except Exception as e:
+            title, text = "That didn't work", str(e) if isinstance(e, ValueError) else f"{type(e).__name__}: {e}"
+        body = ("<!doctype html><meta charset=utf-8><title>Locally AI</title><body style='background:#1b1714;color:#ece6df;font:17px/1.6 system-ui;display:grid;place-content:center;height:90vh;text-align:center'>"
+                f"<h1 style='font:400 28px Georgia,serif'>{escape(title)}</h1><p>{escape(text)}</p>").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
 
     def _send_audio(self, audio: bytes):
         self.send_response(200)
@@ -1614,16 +1521,23 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < n <= MAX_GEN_BODY:
                     return self._send(400, {"error": "request missing or too large"})
                 return self._send(200, gen_start(json.loads(self.rfile.read(n))))
+            if u.path.startswith("/planner/"):
+                n = int(self.headers.get("Content-Length", "0"))
+                if not 0 < n <= 12_000_000:
+                    return self._send(400, {"error": "request missing or too large"})
+                try:
+                    return self._send(200, planner.handle(u.path[len("/planner/"):], json.loads(self.rfile.read(n))))
+                except (ValueError, RuntimeError) as e:      # messages written for the user
+                    return self._send(200, {"error": str(e)})
             n = min(int(self.headers.get("Content-Length", "0")), 20_000)
             data = json.loads(self.rfile.read(n) or b"{}")
             if u.path == "/browser":
                 return self._send(200, browser_op(data))
-            gm = {"/gmail/search": gmail_search, "/gmail/read": gmail_read, "/gmail/draft": gmail_draft,
-                  "/gmail/send": gmail_send, "/connectors/gmail": gmail_connect}
+            gm = {"/gmail/search": mailer.search, "/gmail/read": mailer.read, "/gmail/draft": mailer.draft, "/gmail/send": mailer.send,
+                  "/connectors/gmail": mailer.gmail_connect, "/connectors/gmail/remove": mailer.gmail_remove,
+                  "/connectors/mail": mailer.connect, "/connectors/mail/guess": mailer.guess, "/connectors/mail/remove": mailer.remove}
             if u.path in gm:
                 return self._send(200, gm[u.path](data))
-            if u.path == "/connectors/gmail/remove":
-                return self._send(200, gmail_remove())
             mc = {"/mcp/add": mcp_add, "/mcp/update": mcp_update, "/mcp/remove": mcp_remove, "/mcp/call": mcp_call}
             if u.path in mc:
                 return self._send(200, mc[u.path](data))
@@ -1659,6 +1573,11 @@ if __name__ == "__main__":
     threading.Thread(target=_whisper_reaper, daemon=True).start()
     threading.Thread(target=_cloud_watch, daemon=True).start()
     threading.Thread(target=_gen_worker, daemon=True).start()
+    mailer.setup(load=conn_load, save=conn_save, lock=_conn_lock, html_text=_html_text)
+    planner.setup(search=search, fetch=fetch, http_get=http_get, is_public_url=is_public_url, gmail_search=mailer.search, gmail_read=mailer.read,
+                  mail_recent=mailer.recent_full, conn_load=conn_load, conn_save=conn_save, conn_lock=_conn_lock, gpu_busy=lambda: gen_status()["busy"])
+    installer.start()
+    market.setup(load=conn_load, save=conn_save, lock=_conn_lock, is_public_url=is_public_url, restart=mcp_restart, drop=mcp_drop, skills_dir=IMPORT_DIR, scan_skills=scan_skills, parse=parse_frontmatter)
     try:
         ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
     finally:

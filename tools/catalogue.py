@@ -1,0 +1,102 @@
+"""The topics and public RSS/Atom feeds offered on the Overview page. Every feed here was checked and working on 25 December 2026."""
+
+TOPICS = {
+    "AI": ["AI agents", "Local LLMs", "AI automation tools", "Agent skills", "AI coding assistants", "MCP servers", "Open-weight models", "Prompt engineering", "RAG", "Fine-tuning", "AI image generation", "AI video generation", "Voice AI", "Computer vision", "AI safety", "AI regulation", "Robotics"],
+    "Building software": ["Python", "JavaScript", "TypeScript", "React", "Next.js", "Rust", "Go language", "Web design", "Developer tools", "Databases", "PostgreSQL", "APIs", "Open source", "Self-hosting", "Docker", "Kubernetes", "Android development"],
+    "Automation and work": ["n8n", "Workflow automation", "Browser automation", "Web scraping", "No-code tools", "Productivity apps", "Email marketing", "Sales automation"],
+    "Computers": ["Linux", "Fedora", "GNOME", "NVIDIA GPUs", "AMD", "Laptops", "Raspberry Pi", "Smartphones"],
+    "Security": ["Cybersecurity", "Data breaches", "Privacy", "Malware", "Cryptography"],
+    "Business": ["Startups", "Startup funding", "SaaS", "Indie hackers", "Product launches", "E-commerce", "Fintech", "Cryptocurrency"],
+    "India": ["India technology", "Indian startups", "UPSC current affairs", "Government schemes India", "India economy", "ISRO", "Indian law", "Digital India"],
+    "Science and world": ["Space", "Climate", "Health research", "Physics", "Electric vehicles", "Semiconductors", "World news", "Cricket"],
+}
+
+FEEDS = {
+    "AI labs": {
+        "OpenAI": "https://openai.com/news/rss.xml",
+        "Google DeepMind": "https://deepmind.google/blog/rss.xml",
+        "Google AI": "https://blog.google/technology/ai/rss/",
+        "Hugging Face": "https://huggingface.co/blog/feed.xml",
+        "Microsoft Research": "https://www.microsoft.com/en-us/research/feed/",
+        "NVIDIA Developer": "https://developer.nvidia.com/blog/feed",
+        "Meta Engineering": "https://engineering.fb.com/feed/",
+        "Ollama": "https://ollama.com/blog/rss.xml",
+        "Mistral": "https://mistral.ai/rss.xml",
+        "AWS Machine Learning": "https://aws.amazon.com/blogs/machine-learning/feed/",
+    },
+    "AI writers": {
+        "Simon Willison": "https://simonwillison.net/atom/everything/",
+        "Latent Space": "https://www.latent.space/feed",
+        "Import AI": "https://importai.substack.com/feed",
+        "Interconnects": "https://www.interconnects.ai/feed",
+        "Ahead of AI": "https://magazine.sebastianraschka.com/feed",
+        "One Useful Thing": "https://www.oneusefulthing.org/feed",
+        "Last Week in AI": "https://lastweekin.ai/feed",
+        "Eugene Yan": "https://eugeneyan.com/rss/",
+        "MarkTechPost": "https://www.marktechpost.com/feed/",
+    },
+    "Tech news": {
+        "TechCrunch AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "The Verge": "https://www.theverge.com/rss/index.xml",
+        "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
+        "MIT Technology Review": "https://www.technologyreview.com/feed/",
+        "Wired AI": "https://www.wired.com/feed/tag/ai/latest/rss",
+        "The Register": "https://www.theregister.com/headlines.atom",
+        "The Decoder": "https://the-decoder.com/feed/",
+        "404 Media": "https://www.404media.co/rss/",
+    },
+    "India": {
+        "Inc42": "https://inc42.com/feed/",
+        "YourStory": "https://yourstory.com/feed",
+        "The Hindu Technology": "https://www.thehindu.com/sci-tech/technology/feeder/default.rss",
+        "MediaNama": "https://www.medianama.com/feed/",
+        "Analytics India Magazine": "https://analyticsindiamag.com/feed/",
+        "Economic Times Tech": "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",
+    },
+    "Developers": {
+        "Lobsters": "https://lobste.rs/rss",
+        "GitHub Blog": "https://github.blog/feed/",
+        "GitHub Changelog": "https://github.blog/changelog/feed/",
+        "Stack Overflow Blog": "https://stackoverflow.blog/feed/",
+        "Cloudflare": "https://blog.cloudflare.com/rss/",
+        "Vercel": "https://vercel.com/atom",
+        "InfoQ": "https://feed.infoq.com/",
+        "The New Stack": "https://thenewstack.io/feed/",
+        "Python Insider": "https://blog.python.org/feeds/posts/default",
+        "llama.cpp releases": "https://github.com/ggml-org/llama.cpp/releases.atom",
+        "n8n Blog": "https://blog.n8n.io/rss/",
+        "Planet Python": "https://planetpython.org/rss20.xml",
+    },
+    "Communities": {
+        "Show HN": "https://hnrss.org/show?points=50",
+        "Best of Hacker News": "https://hnrss.org/best",
+    },
+    "Research": {
+        "arXiv AI": "https://rss.arxiv.org/rss/cs.AI",
+        "arXiv language models": "https://rss.arxiv.org/rss/cs.CL",
+        "arXiv machine learning": "https://rss.arxiv.org/rss/cs.LG",
+        "Berkeley AI Research": "https://bair.berkeley.edu/blog/feed.xml",
+        "Quanta Magazine": "https://www.quantamagazine.org/feed/",
+    },
+    "Security": {
+        "The Hacker News": "https://feeds.feedburner.com/TheHackersNews",
+        "Krebs on Security": "https://krebsonsecurity.com/feed/",
+        "BleepingComputer": "https://www.bleepingcomputer.com/feed/",
+        "Schneier on Security": "https://www.schneier.com/feed/atom/",
+    },
+    "Startups and business": {
+        "Y Combinator": "https://www.ycombinator.com/blog/rss/",
+        "Crunchbase News": "https://news.crunchbase.com/feed/",
+        "Lenny's Newsletter": "https://www.lennysnewsletter.com/feed",
+        "Stratechery": "https://stratechery.com/feed/",
+    },
+    "Linux": {
+        "Phoronix": "https://www.phoronix.com/rss.php",
+        "Fedora Magazine": "https://fedoramagazine.org/feed/",
+        "OMG! Ubuntu": "https://www.omgubuntu.co.uk/feed",
+        "LWN": "https://lwn.net/headlines/newrss",
+        "This Week in GNOME": "https://thisweek.gnome.org/index.xml",
+    },
+}
+
+NAMES = {url: name for group in FEEDS.values() for name, url in group.items()}
