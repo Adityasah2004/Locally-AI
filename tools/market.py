@@ -25,11 +25,12 @@ import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+import paths
 import planner as P
 
 HOME = pathlib.Path.home()
-APPS_DIR = pathlib.Path(os.environ.get("LAI_APPS_DIR") or HOME / "AI" / "mcp")
-REDIRECT = "http://127.0.0.1:8090/oauth/mcp"
+APPS_DIR = pathlib.Path(os.environ.get("LAI_APPS_DIR") or paths.ROOT / "mcp")
+REDIRECT = paths.HELPER + "/oauth/mcp"
 PROTOCOL = "2025-06-18"
 UA = {"User-Agent": "LocallyAI-tools/1.0"}
 TOOL_BUDGET = 1500                # tokens of tool descriptions switched on by default; the chat models only have 8k in all
@@ -84,7 +85,7 @@ for _i, _o in {"files": "modelcontextprotocol", "git": "git", "notion": "makenot
 
 
 # ---------------- logos ----------------
-LOGO_DIR = pathlib.Path(os.environ.get("LAI_LOGO_DIR") or HOME / "AI" / "logos")
+LOGO_DIR = pathlib.Path(os.environ.get("LAI_LOGO_DIR") or paths.ROOT / "logos")
 _logo_pool, _logo_busy, _logo_failed = ThreadPoolExecutor(8), set(), {}
 MAGIC = [(b"\x89PNG", "image/png"), (b"\xff\xd8\xff", "image/jpeg"), (b"GIF8", "image/gif"), (b"\x00\x00\x01\x00", "image/x-icon"), (b"RIFF", "image/webp")]
 
@@ -691,7 +692,7 @@ def _values(a, given):
                 raise ValueError(f"{v} isn't a folder")
             if p in (HOME, pathlib.Path("/")) or HOME not in p.parents and not str(p).startswith(("/mnt/", "/media/", "/run/media/")):
                 raise ValueError("choose one folder inside your home, not all of it")
-            if any(p == HOME / x or HOME / x in p.parents or p in (HOME / x).parents for x in (".ssh", ".gnupg", ".config", ".local", ".mozilla", "AI/mcp", ".claude")) or p == HOME / "AI":
+            if any(p == HOME / x or HOME / x in p.parents or p in (HOME / x).parents for x in (".ssh", ".gnupg", ".config", ".local", ".mozilla", ".claude")) or p == paths.ROOT or paths.ROOT / "mcp" in (p, *p.parents):
                 raise ValueError("that folder holds passwords or settings. Choose another one")
             v = str(p)
         out[f["key"]] = v

@@ -18,12 +18,12 @@ import urllib.parse
 import urllib.request
 
 import advisor as A
+import paths
 import planner as P
 import radar
 
-AI = pathlib.Path.home() / "AI"
+AI = paths.ROOT
 INI = pathlib.Path(os.environ.get("LAI_MODELS_INI") or AI / "models.ini")
-DEFAULT_DIR = pathlib.Path(os.environ.get("LAI_MODELS_DIR") or AI / "models")
 HF = "https://huggingface.co/"
 KEEP_FREE = 4 * 10 ** 9           # never fill the disk completely
 GROUPS = ["Chat", "Fast", "Think", "Code", "Vision", "Translate"]
@@ -33,6 +33,10 @@ _started = False
 
 
 # ---------------- folders ----------------
+def default_dir():
+    return pathlib.Path(os.environ.get("LAI_MODELS_DIR") or paths.models_dir())
+
+
 def _path(p):
     s = str(p or "").strip()
     if not s:
@@ -50,7 +54,7 @@ def _show(p):
 
 def config():
     c = P.setting("models_cfg") or {}
-    return {"install_dir": c.get("install_dir") or str(DEFAULT_DIR), "extra_dirs": c.get("extra_dirs") or []}
+    return {"install_dir": c.get("install_dir") or str(default_dir()), "extra_dirs": c.get("extra_dirs") or []}
 
 
 def _free(p):
@@ -73,7 +77,7 @@ def _writable(p):
 def cfg_get(_):
     c = config()
     ok = pathlib.Path(c["install_dir"]).is_dir()
-    return {"install_dir": _show(c["install_dir"]), "install_ok": ok, "free": _free(c["install_dir"]), "default_dir": _show(DEFAULT_DIR),
+    return {"install_dir": _show(c["install_dir"]), "install_ok": ok, "free": _free(c["install_dir"]), "default_dir": _show(default_dir()),
             "extra_dirs": [{"path": _show(x), "ok": pathlib.Path(x).is_dir()} for x in c["extra_dirs"]]}
 
 
@@ -176,7 +180,8 @@ def _add_section(name, model, mmproj, note):
         text = _ini_text().rstrip("\n") + f"\n\n[{name}]\n; {note}\nmodel = {rel(model)}\n"
         if mmproj:
             text += f"mmproj = {rel(mmproj)}\nfit-target = 1900        ; leave room on the GPU for the image encoder\n"
-        _write_ini(text + "temp = 0.7\n")
+        think = "" if name.startswith("Think") else "reasoning = off         ; answer straight away; models under Think take their time\n"
+        _write_ini(text + "temp = 0.7\n" + think)
 
 
 def _drop_section(name):
@@ -242,7 +247,7 @@ def scan(_=None):
     """Model files in your folders that aren't in the menu yet."""
     c, used = config(), {_real(s[k]) for s in sections() for k in ("model", "mmproj") if s.get(k)}
     arch, out, seen = A._supported(), [], set()
-    for root in dict.fromkeys([str(DEFAULT_DIR), c["install_dir"], *c["extra_dirs"]]):
+    for root in dict.fromkeys([str(default_dir()), c["install_dir"], *c["extra_dirs"]]):
         base = pathlib.Path(root)
         if not base.is_dir():
             continue
@@ -479,7 +484,7 @@ def cancel(d):
 
 def _rmdir(p):
     try:
-        if p != DEFAULT_DIR and str(p) != config()["install_dir"] and str(p) not in config()["extra_dirs"]:
+        if p != default_dir() and str(p) != config()["install_dir"] and str(p) not in config()["extra_dirs"]:
             p.rmdir()             # only works when it's empty
     except OSError:
         pass
@@ -576,7 +581,7 @@ def _setup(j):
     _add_section(j["name"], files[0], files[1] if len(files) > 1 else None, note)
     ids = _reload()
     if ids is None:
-        return "It's in your list. The model server isn't running, so it wasn't tested; start it with: llm start"
+        return "It's in your list. The model server isn't running, so it wasn't tested"
     try:
         if j["name"] not in ids:
             raise RuntimeError("the model server didn't accept it")
@@ -662,7 +667,7 @@ def remove(d):
     _reload()
     freed, c = 0, config()
     if d.get("delete"):
-        roots = [pathlib.Path(x) for x in (DEFAULT_DIR, c["install_dir"], *c["extra_dirs"])]
+        roots = [pathlib.Path(x) for x in (default_dir(), c["install_dir"], *c["extra_dirs"])]
         time.sleep(0.5)
         for p in files:
             if p in others or not p.exists() or not any(r in p.parents for r in roots):

@@ -1,0 +1,55 @@
+{
+ "model": "Fast · Qwen3 4B Instruct 2507",
+ "widget": {
+  "secs": 30.2,
+  "steps": [],
+  "reply": "```widget\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Loan Calculator</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      max-width: 600px;\n      margin: 0 auto;\n      padding: 20px;\n      line-height: 1.6;\n    }\n    h1 {\n      color: #2c3e50;\n      text-align: center;\n    }\n    .slider-group {\n      margin: 20px 0;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n    .slider-group label {\n      font-weight: bold;\n      color: #2c3e50;\n    }\n    .slider-group input {\n      width: 100%;\n      padding: 8px;\n      border: 1px solid #bdc3c7;\n      border-radius: 4px;\n      font-size: 16px;\n    }\n    .result {\n      margin-top: 20px;\n      padding: 15px;\n      background-color: #f8f9fa;\n      border: 1px solid #e9ecef;\n      border-radius: 8px;\n      font-size: 18px;\n      text-align: center;\n      font-weight: bold;\n    }\n  </style>\n</head>\n<body>\n  <h1>Loan Calculator</h1>\n  <div class=\"slider-group\">\n    <label for=\"loanAmount\">Loan Amount (₹)</label>\n    <input type=\"range\" id=\"loanAmount\" min=\"10000\" max=\"1000000\" value=\"500000\" step=\"10000\" />\n    <span id=\"loanAmountValue\">₹500,000</span>\n  </div>\n  <div class=\"slider-group\">\n    <label for=\"interestRate\">Interest Rate (%)</label>\n    <input type=\"range\" id=\"interestRate\" min=\"1\" max=\"30\" value=\"8\" step=\"0.1\" />\n    <span id=\"interestRateValue\">8%</span>\n  </div>\n  <div class=\"slider-group\">\n    <label for=\"years\">Loan Duration (years)</label>\n    <input type=\"range\" id=\"years\" min=\"1\" max=\"30\" value=\"10\" step=\"1\" />\n    <span id=\"yearsValue\">10 years</span>\n  </div>\n  <div class=\"result\" id=\"result\">\n    Monthly Payment: ₹0<br>\n    Total Interest: ₹0\n  </div>\n\n  <script>\n    function calculateMonthlyPayment(loan, rate, years) {\n      const monthlyRate = rate / 100 / 12;\n      const n = years * 12;\n      const payment = (loan * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -n));\n      return payment;\n    }\n\n    function calculateTotalInterest(loan, rate, years) {\n      const monthlyRate = rate / 100 / 12;\n      const n = years * 12;\n      const monthlyPayment = (loan * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -n));\n      const totalPayment = monthlyPayment * n;\n      return totalPayment - loan;\n    }\n\n    document.getElementById('loanAmount').addEventListener('input', function() {\n      const value = this.value;\n      document.getElementById('loanAmountValue').textContent = `₹${value.toLocaleString()}`;\n      updateResult();\n    });\n\n    document.getElementById('interestRate').addEventListener('input', function() {\n      const value = this.value;\n      document.getElementById('interestRateValue').textContent = `${value}%`;\n      updateResult();\n    });\n\n    document.getElementById('years').addEventListener('input', function() {\n      const value = this.value;\n      document.getElementById('yearsValue').textContent = `${value} years`;\n      updateResult();\n    });\n\n    function updateResult() {\n      const loanAmount = parseFloat(document.getElementById('loanAmount').value);\n      const interestRate = parseFloat(document.getElementById('interestRate').value);\n      const years = parseInt(document.getElementById('years').value);\n\n      if (isNaN(loanAmount) || isNaN(interestRate) || isNaN(years)) return;\n\n      const monthlyPayment = calculateMonthlyPayment(loanAmount, interestRate, years);\n      const totalInterest = calculateTotalInterest(loanAmount, interestRate, years);\n\n      document.getElementById('result').innerHTML = `\n        Monthly Payment: ₹${monthlyPayment.toFixed(2)}<br>\n        Total Interest: ₹${totalInterest.toFixed(2)}\n      `;\n    }\n\n    // Initial update\n    updateResult();\n  </script>\n</body>\n</html>\n```",
+  "error": "",
+  "canvas": null,
+  "ask": "Make a small widget here with sliders for a loan's amount, interest rate and years. Show the monthly payment and the total interest in rupees."
+ },
+ "chart": {
+  "secs": 3.3,
+  "steps": [],
+  "reply": "```json\n{\n  \"type\": \"bar\",\n  \"title\": \"Rainfall in Kochi (mm)\",\n  \"labels\": [\"June\", \"July\", \"August\", \"September\", \"October\", \"November\"],\n  \"series\": [\n    {\n      \"name\": \"Rainfall (mm)\",\n      \"data\": [650, 690, 430, 270, 290, 160]\n    }\n  ]\n}\n```",
+  "error": "",
+  "canvas": null,
+  "ask": "Chart this here as bars. Rain in Kochi in mm: June 650, July 690, August 430, September 270, October 290, November 160."
+ },
+ "diagram": {
+  "secs": 24.2,
+  "steps": [],
+  "reply": "```svg\n<svg viewBox=\"0 0 640 400\" xmlns=\"http://www.w3.org/2000/svg\">\n  <!-- Sun -->\n  <circle cx=\"100\" cy=\"50\" r=\"30\" fill=\"#FFD700\" />\n  <text x=\"100\" y=\"50\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Sun</text>\n\n  <!-- Evaporation -->\n  <line x1=\"100\" y1=\"80\" x2=\"200\" y2=\"100\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"150\" y=\"95\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Evaporation</text>\n\n  <!-- Water vapor rises -->\n  <line x1=\"200\" y1=\"100\" x2=\"300\" y2=\"150\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"250\" y=\"130\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Water Vapor</text>\n\n  <!-- Condensation -->\n  <circle cx=\"300\" cy=\"180\" r=\"40\" fill=\"lightblue\" />\n  <text x=\"300\" y=\"180\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Condensation</text>\n\n  <!-- Clouds -->\n  <rect x=\"300\" y=\"150\" width=\"100\" height=\"60\" fill=\"skyblue\" />\n  <text x=\"350\" y=\"170\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Clouds</text>\n\n  <!-- Precipitation -->\n  <line x1=\"300\" y1=\"230\" x2=\"300\" y2=\"260\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"300\" y=\"245\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Precipitation</text>\n\n  <!-- Rain falls to Earth -->\n  <line x1=\"300\" y1=\"260\" x2=\"400\" y2=\"300\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"350\" y=\"280\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Rain</text>\n\n  <!-- Runoff to oceans -->\n  <line x1=\"400\" y1=\"300\" x2=\"500\" y2=\"330\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"450\" y=\"320\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Runoff</text>\n\n  <!-- Ocean (bottom) -->\n  <rect x=\"500\" y=\"300\" width=\"100\" height=\"60\" fill=\"lightgreen\" />\n  <text x=\"550\" y=\"320\" font-size=\"12\" text-anchor=\"middle\" fill=\"black\">Oceans</text>\n\n  <!-- Cycle arrow -->\n  <line x1=\"100\" y1=\"80\" x2=\"100\" y2=\"50\" stroke=\"black\" stroke-width=\"2\" />\n  <text x=\"100\" y=\"40\" font-size=\"10\" text-anchor=\"middle\" fill=\"black\">Cycle</text>\n</svg>\nThe diagram shows the key stages of the water cycle: evaporation, condensation, cloud formation, precipitation, and runoff back to oceans.\n```",
+  "error": "",
+  "canvas": null,
+  "ask": "Draw a simple diagram here of the water cycle."
+ },
+ "sheet": {
+  "secs": 16.2,
+  "steps": [
+   "canvas"
+  ],
+  "reply": "Here is the budget sheet for your weekend trip:\n\n| Name           | Expense           | Amount  |\n|----------------|-------------------|---------|\n| Train          | Transport         | 1800    |\n| Hotel          | Accommodation     | 4200    |\n| Food           | Food & Dining     | 2600    |\n| Bus Passes     | Transport         | 400     |\n| Museum         | Entertainment     | 600     |\n| **Total**      |                   | **=SUM(C2:C6)** |\n\nThe total is automatically calculated using the formula `=SUM(C2:C6)`, which adds up all the expenses.\n\nYou can view and edit this budget sheet [here](http://127.0.0.1:44480/#canvas/my8ysp8z/cvekyq5).",
+  "error": "",
+  "canvas": {
+   "type": "sheet",
+   "title": "Weekend Trip Budget",
+   "content": "Name,Expense,Amount\nTrain,Transport,1800\nHotel,Accommodation,4200\nFood,Food & Dining,2600\nBus Passes,Transport,400\nMuseum,Entertainment,600\nTotal,,=SUM(C2:C6)"
+  },
+  "ask": "Make a budget sheet for a weekend trip in the canvas: train 1800, hotel 4200, food 2600, bus passes 400, museum 600. Add a total row with a formula."
+ },
+ "doc": {
+  "secs": 21.7,
+  "steps": [
+   "canvas"
+  ],
+  "reply": "A one-page moving house checklist has been created in the canvas and is available for review. You can access it using the following link: [Moving House Checklist](http://127.0.0.1:44480/#canvas/my8yt2rk/cv2prla). The checklist includes tasks grouped by timing—pre-move, move day, and post-move—with clear instructions on when to complete each task.",
+  "error": "",
+  "canvas": {
+   "type": "doc",
+   "title": "Moving House Checklist",
+   "content": "## Moving House Checklist\n\nThis one-page checklist outlines key tasks to complete during your move, grouped by timing. Adjust based on your specific move date and logistics.\n\n### Pre-Move (1-2 Weeks Before)\n| Task | When to Do |\n|------|------------|\n| Finalize moving date and time with movers | 1 week before |\n| Pack non-essential items (clothing, books, decor) | 1 week before |\n| Label boxes with contents and destination room | 1 week before |\n| Confirm packing materials (boxes, tape, bags) | 1 week before |\n| Notify utility providers of move date | 1 week before |\n| Cancel subscriptions not needed at new address | 1 week before |\n\n### Move Day (The Day of)\n| Task | When to Do |\n|------|------------|\n| Confirm movers arrival time and location | 30 minutes before |\n| Load truck with packed items | 1 hour before |\n| Check and secure all items in truck | 30 minutes before departure |\n| Move belongings to new home | During move |\n| Set up temporary utilities (if needed) | Immediately after arrival |\n\n### Post-Move (First Week After)\n| Task | When to Do |\n|------|------------|\n| Unpack essentials (bedding, kitchen items) | Day 1 |\n| Check all appliances and fixtures for damage | Day 1 |\n| Update address with banks, government agencies | Day 2 |\n| Organize mail and delivery services | Day 3 |\n| Clean and organize new home space | Day 4-7 |\n\n> **Tip:** Keep a moving journal to track progress and note any issues. Update it daily."
+  },
+  "ask": "Write a one-page moving house checklist in the canvas, with a table of tasks and when to do them."
+ }
+}

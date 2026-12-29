@@ -22,6 +22,7 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 import catalogue
+import extras
 import planner as P
 
 SOURCES = {"news": "News", "hn": "Hacker News", "github": "GitHub", "producthunt": "Product Hunt", "models": "New models", "papers": "Papers", "feeds": "Feeds"}
@@ -90,8 +91,24 @@ def _item(kind, title, url, text="", num=None, unit="", topic="", source="", at=
 # ---------------- sources: each returns items ----------------
 def news(topic):
     q = {"q": topic, "format": "json", "categories": "news", "time_range": "week", "language": "en"}
-    d = _json("http://127.0.0.1:8888/search?" + urllib.parse.urlencode(q))
+    engine = extras.search_url()
+    if not engine:
+        return google_news(topic)
+    d = _json(engine + "?" + urllib.parse.urlencode(q))
+    if not d.get("results"):
+        return google_news(topic)
     return [_item("news", r["title"], r["url"], r.get("content"), topic=topic, at=_ts(r.get("publishedDate"))) for r in d.get("results", [])[:7] if r.get("title")]
+
+
+def google_news(topic):
+    """Headlines without the private search engine."""
+    page = _get("https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": topic + " when:7d", "hl": "en", "gl": "IN", "ceid": "IN:en"}))
+    out = []
+    for i in list(ET.fromstring(page).iter("item"))[:7]:
+        src = i.find("source")
+        name = (src.text or "") if src is not None else ""
+        out.append(_item("news", (i.findtext("title") or "").removesuffix(" - " + name), i.findtext("link") or "", topic=topic, source=name, at=_ts(i.findtext("pubDate"))))
+    return [x for x in out if x["title"] and x["url"].startswith("https://")]
 
 
 def hn(topic):
@@ -383,7 +400,7 @@ def radar_explain(d):
                  "`limits`: drawbacks, costs, requirements or doubts the page itself mentions, in 1 or 2 sentences, or an empty string if it mentions none. " + GROUNDED,
                  f"Title: {i['title']}\n\n{text[:6500]}", 420, schema)
     except OSError:
-        raise ValueError("the models aren't running. Start them with: llm start")
+        raise ValueError("the models aren't running. Close Locally AI and open it again")
     r = {k: tidy(r[k], 420) for k in ("what", "why", "limits")}
     r["from"] = used
     P._run("UPDATE radar SET expl=? WHERE id=?", json.dumps(r, ensure_ascii=False), i["id"])
@@ -420,7 +437,7 @@ def _fill(nid, i):
             text, used = (i.get("page"), json.loads(i.get("read_from") or "[]")) if i.get("page") else read_about(i)
             new = _note_text(i, text, used) if text else "*The page couldn't be read here, and nothing else about it was found.*"
     except OSError:
-        new = "*The models weren't running, so this note has no details. Start them with `llm start` and choose “Fill in from the link”.*"
+        new = "*The models weren't running, so this note has no details. Restart Locally AI and choose “Fill in from the link”.*"
     except Exception as e:
         new = f"*The details couldn't be written: {str(e)[:150]}.*"
     n = P._one("SELECT body FROM notes WHERE id=?", nid)
@@ -497,7 +514,7 @@ def _do_scan():
                 return j[1](j[2])
             except Exception as e:
                 code = getattr(e, "code", None)
-                errors[j[0]] = ("asked us to slow down; try again in a minute" if code in (403, 429) else f"HTTP {code}" if code else "is SearXNG running?" if j[1] is news else "couldn't be reached")
+                errors[j[0]] = ("asked us to slow down; try again in a minute" if code in (403, 429) else f"HTTP {code}" if code else "couldn't be reached")
                 return []
             finally:
                 _scan["done"] += 1
@@ -594,7 +611,7 @@ def _digest(now, c):
         last["digest"] = " ".join(out)
         last["read"] = sum(1 for i in chosen if i["id"] not in {w["id"] for w in weak})
     except OSError:
-        last["note"] = "The models aren't running, so there's no summary. Start them with: llm start"
+        last["note"] = "The models aren't running, so there's no summary. Close Locally AI and open it again"
     except Exception as e:
         last["note"] = f"No summary this time: {e}"[:200]
     P.set_setting("radar_last", last)

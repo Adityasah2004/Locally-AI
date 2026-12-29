@@ -1,0 +1,13 @@
+{
+  "name": "locally-ai",
+  "productName": "Locally AI",
+  "version": "0.1.0",
+  "description": "Private AI that runs on your own computer",
+  "homepage": "https://github.com/Adityasah2004/Locally-AI",
+  "author": {"name": "Locally AI", "email": "noreply@locally-ai.invalid"},
+  "main": "main.js",
+  "desktopName": "locally-ai.desktop",
+  "private": true,
+  "scripts": {"start": "electron .", "test": "node --test test/", "build": "electron-builder --linux --x64"},
+  "devDependencies": {"electron": "45.8.2", "electron-builder": "26.18.0"}
+}

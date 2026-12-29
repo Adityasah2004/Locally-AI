@@ -7,12 +7,12 @@ user's normal Chrome. Only reachable through the tools helper on 127.0.0.1:8090.
 POST /op {"op": "open"|"read"|"click"|"type"|"scroll"|"back"|"screenshot"|"close", ...}
 GET  /health
 """
-import ipaddress
 import json
 import pathlib
 import queue
 import re
 import socket
+import sys
 import threading
 import time
 import urllib.parse
@@ -22,10 +22,14 @@ from playwright.sync_api import Error as PWError
 from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import sync_playwright
 
-HOST, PORT = "127.0.0.1", 8094
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))     # python -I leaves this folder out
+import paths  # noqa: E402
+import safeget  # noqa: E402
+
+HOST, PORT = "127.0.0.1", paths.TOOLS_PORT + 4
 HOME = pathlib.Path.home()
-PROFILE = HOME / "AI" / "browser-profile"
-SHOTS = HOME / "AI" / "outputs" / "browser"
+PROFILE = paths.ROOT / "browser-profile"
+SHOTS = paths.ROOT / "outputs" / "browser"
 MAX_TEXT = 3500
 MAX_ELEMENTS = 70
 
@@ -71,8 +75,7 @@ def check_url(url: str) -> str:
         raise ValueError("only http(s) web addresses can be opened")
     try:
         for info in socket.getaddrinfo(p.hostname, None):
-            ip = ipaddress.ip_address(info[4][0])
-            if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+            if not safeget.is_public_ip(info[4][0]):
                 raise ValueError("pages on this laptop or your home network can't be opened by the AI")
     except socket.gaierror:
         raise ValueError(f"couldn't find the site {p.hostname}")
@@ -85,6 +88,7 @@ class Browser:
     def __init__(self):
         self.jobs = queue.Queue()
         self.pw = self.ctx = None
+        self.nav = {}                 # page -> its latest main response, to see which address really answered
         threading.Thread(target=self._loop, daemon=True).start()
 
     def call(self, op, args, timeout=60):
@@ -125,10 +129,38 @@ class Browser:
             self.pw = sync_playwright().start()
         PROFILE.mkdir(parents=True, exist_ok=True)
         self.ctx = self.pw.chromium.launch_persistent_context(
-            str(PROFILE), channel="chrome", headless=False, viewport={"width": 1280, "height": 800},
+            str(PROFILE), **({"executable_path": sys.argv[1]} if len(sys.argv) > 1 else {"channel": "chrome"}), headless=False, viewport={"width": 1280, "height": 800}, chromium_sandbox=True,
             args=["--no-first-run", "--no-default-browser-check"])
         self.ctx.on("close", lambda *_: setattr(self, "ctx", None))
         self.ctx.set_default_timeout(10000)
+        self.ctx.on("page", self._watch)
+        for p in self.ctx.pages:
+            self._watch(p)
+
+    def _watch(self, page):
+        def keep(r):
+            if r.request.is_navigation_request() and r.frame == page.main_frame:
+                self.nav[page] = r
+        page.on("response", keep)
+        page.on("close", lambda *_: self.nav.pop(page, None))
+
+    def _guard(self, page):
+        """A public page can redirect to this laptop or the home network: leave before anything on it is read."""
+        r = self.nav.get(page)
+        try:
+            at = r.server_addr() if r else None
+        except PWError:
+            at = None
+        bad = bool(at and at.get("ipAddress") and not safeget.is_public_ip(at["ipAddress"].strip("[]")))
+        if not bad and page.url.startswith(("http:", "https:")):
+            try:
+                check_url(page.url)
+            except ValueError as e:
+                bad = "home network" in str(e)
+        if bad:
+            self.nav.pop(page, None)
+            page.goto("about:blank")
+            raise ValueError("the page led to this laptop or your home network, so it was closed")
 
     def page(self):
         self._ensure()
@@ -143,6 +175,7 @@ class Browser:
             pass
 
     def _state(self, page, full=True):
+        self._guard(page)
         els = page.evaluate(MARK_JS, MAX_ELEMENTS)
         text = page.evaluate(TEXT_JS) if full else ""
         lines = []
@@ -222,6 +255,7 @@ class Browser:
             self._settle(page)
             return self._state(page)
         if op == "screenshot":
+            self._guard(page)
             SHOTS.mkdir(parents=True, exist_ok=True)
             f = SHOTS / f"{time.strftime('%Y%m%d-%H%M%S')}.jpg"
             page.screenshot(path=str(f), type="jpeg", quality=70)
@@ -242,11 +276,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not safeget.from_helper(self.headers, PORT):
+            return self._json(403, {"error": "forbidden"})
         if self.path == "/health":
             return self._json(200, {"ok": True})
         self._json(404, {"error": "not found"})
 
     def do_POST(self):
+        if not safeget.from_helper(self.headers, PORT):
+            return self._json(403, {"error": "forbidden"})
         if self.path != "/op":
             return self._json(404, {"error": "not found"})
         try:
@@ -262,6 +300,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     print(f"browser service on http://{HOST}:{PORT}", flush=True)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit))      # so that Chrome is closed properly
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     try:
         srv.serve_forever()

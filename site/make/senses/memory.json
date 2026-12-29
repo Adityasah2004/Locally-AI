@@ -1,0 +1,86 @@
+{
+ "model": "Qwen3 4B, 2.5 GB",
+ "ask": "Suggest one dinner I can cook tonight, in one sentence.",
+ "tell": "Remember that I'm vegetarian and I cook for two people.",
+ "facts": [
+  "The user is vegetarian.",
+  "The user cooks for two people.",
+  "The user has 15 minutes to cook in the evening."
+ ],
+ "answers": {
+  "000": {
+   "secs": 3.4,
+   "steps": [],
+   "reply": "I don't know what you've already cooked, but if you're looking for a simple and delicious option, you could try making a baked chicken dish with vegetables, which is both satisfying and easy to prepare.",
+   "error": ""
+  },
+  "001": {
+   "secs": 4.1,
+   "steps": [],
+   "reply": "I suggest you cook a simple and quick meal, such as a stir-fry with vegetables and chicken, which can be prepared in a short time and is both healthy and delicious.",
+   "error": ""
+  },
+  "010": {
+   "secs": 3.7,
+   "steps": [],
+   "reply": "I suggest you cook a simple and delicious stir-fry with your favorite vegetables and a lean cut of meat, which will be perfect for a quick and satisfying dinner.",
+   "error": ""
+  },
+  "011": {
+   "secs": 4,
+   "steps": [],
+   "reply": "I suggest you cook a simple and quick dish like stir-fried vegetables with tofu, which can be prepared in a short time and is healthy for two people.",
+   "error": ""
+  },
+  "100": {
+   "secs": 4.3,
+   "steps": [],
+   "reply": "Since it is currently 10:34 pm and you are vegetarian, a suitable dinner you can cook tonight is a simple vegetable stir-fry with tofu.",
+   "error": ""
+  },
+  "101": {
+   "secs": 5.9,
+   "steps": [],
+   "reply": "I will suggest a dinner recipe for you. Since you have 15 minutes to cook, a quick and easy vegetarian option would be \"Vegetable Stir-Fry with Tofu.\" This dish is not only healthy but also quick to prepare, making it perfect for your time constraint. You can use fresh vegetables and a piece of tofu, which you can cook in a pan with some soy sauce and garlic for a delicious meal. Enjoy your dinner!",
+   "error": ""
+  },
+  "110": {
+   "secs": 3.7,
+   "steps": [],
+   "reply": "I suggest you cook a vegetarian stir-fry with tofu, broccoli, and bell peppers, which is a quick and healthy option for two people.",
+   "error": ""
+  },
+  "111": {
+   "secs": 5.6,
+   "steps": [],
+   "reply": "I will suggest a dinner recipe for you. Since you are vegetarian and have 15 minutes to cook, I recommend you try a quick vegetable stir-fry with tofu. This dish is healthy, easy to prepare, and can be ready in under 15 minutes. You can add your favorite vegetables and season the tofu with soy sauce, garlic, and ginger for extra flavor. Enjoy your meal!",
+   "error": ""
+  }
+ },
+ "told": {
+  "secs": 3.1,
+  "steps": [
+   [
+    "remember",
+    {
+     "facts": [
+      "The user is vegetarian.",
+      "The user cooks for two people."
+     ]
+    },
+    {
+     "saved": [
+      "The user is vegetarian.",
+      "The user cooks for two people."
+     ]
+    }
+   ]
+  ],
+  "reply": "I remember that you are vegetarian and you cook for two people.",
+  "error": ""
+ },
+ "saved": [
+  "The user is vegetarian.",
+  "The user cooks for two people."
+ ]
+}

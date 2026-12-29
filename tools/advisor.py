@@ -8,10 +8,11 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
+import paths
 import planner as P
 import radar
 
-AI = pathlib.Path.home() / "AI"
+AI = paths.ROOT
 GB = 1e9
 # Seconds to pass 1 GB of model weights once, fitted to measured speeds here: 2.5 GB all on the GPU = 19.7 tok/s, 5.0 GB split = 6.7 tok/s.
 GPU_S, CPU_S, GPU_RESERVE = 0.0203, 0.041, 1.45 * GB
@@ -28,11 +29,14 @@ def hardware():
         vram = int(mb) * 2 ** 20
     except (OSError, ValueError, subprocess.SubprocessError):
         pass
+    seen = P.setting("computer") if paths.PACKAGED else None        # the setup guide's scan knows AMD and Intel cards too
+    if seen:
+        gpu, vram = seen["gpu"], seen["vram"]
     disk = shutil.disk_usage(AI if AI.exists() else pathlib.Path.home())
     ram = mem.get("MemTotal", 0)
     # what a model may take: the graphics card plus the RAM left after the desktop and a browser
     return {"cpu": re.sub(r"\s+with .*", "", cpu[1]) if cpu else "", "ram": ram, "gpu": gpu.replace("NVIDIA ", ""), "vram": vram, "disk_free": disk.free,
-            "max_model": max(0, vram - GPU_RESERVE) + max(0, ram - 7 * GB)}
+            "max_model": max(0, vram - GPU_RESERVE) + max(0, ram - min(7 * GB, max(3.5 * GB, 0.48 * ram)))}
 
 
 def fit(size, hw, active=1.0):
@@ -40,7 +44,8 @@ def fit(size, hw, active=1.0):
     on_gpu = min(size, max(0, hw["vram"] - GPU_RESERVE))
     on_cpu = size - on_gpu
     share = min(1.0, active * 1.4) if active < 1 else 1.0
-    sec = (on_gpu * GPU_S + on_cpu * CPU_S) / GB * share
+    card = min(1.0, 4.3 * 2 ** 30 / hw["vram"]) if hw["vram"] else 1.0        # bigger cards are faster, roughly in step with their memory
+    sec = (on_gpu * GPU_S * card + on_cpu * CPU_S) / GB * share
     speed = 1 / sec if sec else 0
     return {"size": size, "gpu_share": round(on_gpu / size, 2), "speed": round(speed, 1 if speed < 10 else 0), "fits": size <= hw["max_model"],
             "grade": "Too big" if size > hw["max_model"] else "Fast" if speed >= 13 else "Good" if speed >= 5.5 else "Slow"}

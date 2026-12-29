@@ -21,15 +21,18 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 from piper_tts import PiperVoice, SynthesisConfig
 
-HOST, PORT = "127.0.0.1", 8093
-MODELS = pathlib.Path.home() / "AI" / "models"
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))     # python -I leaves this folder out
+import paths  # noqa: E402
+import safeget  # noqa: E402
+
+HOST, PORT = "127.0.0.1", paths.TOOLS_PORT + 3
 MAX_CHARS = 1500
 
-kokoro = Kokoro(str(MODELS / "tts-kokoro" / "kokoro-v1.0.onnx"), str(MODELS / "tts-kokoro" / "voices-v1.0.bin"))
+kokoro = Kokoro(str(paths.model_file("tts-kokoro/kokoro-v1.0.onnx")), str(paths.model_file("tts-kokoro/voices-v1.0.bin")))
 KOKORO_VOICES = set(kokoro.get_voices())
 lock = threading.Lock()   # one synthesis at a time keeps the CPU responsive
 
-PIPER_DIR = MODELS / "tts-piper"
+PIPER_DIR = paths.model_file("tts-piper")
 PIPER_DEFAULT = {"bn": "bn_BD-google-medium", "gu": "gu_IN-google-medium", "kn": "kn_IN-google-medium",
                  "ml": "ml_IN-meera-medium", "mr": "mr_IN-google-medium", "ne": "ne_NP-google-medium",
                  "ta": "ta_IN-google-medium", "te": "te_IN-padmavathi-medium", "ur": "ur_PK-fasih-medium",
@@ -108,6 +111,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not safeget.from_helper(self.headers, PORT):
+            return self._json(403, {"error": "forbidden"})
         if self.path == "/health":
             return self._json(200, {"ok": True})
         if self.path == "/voices":
@@ -115,6 +120,8 @@ class Handler(BaseHTTPRequestHandler):
         self._json(404, {"error": "not found"})
 
     def do_POST(self):
+        if not safeget.from_helper(self.headers, PORT):
+            return self._json(403, {"error": "forbidden"})
         if self.path != "/speak":
             return self._json(404, {"error": "not found"})
         try:

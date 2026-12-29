@@ -1,6 +1,6 @@
 # Models and benchmarks
 
-Every model is a quantised GGUF file run by llama.cpp (laptop: Vulkan, Colab: CUDA). "Abliterated" / "Heresy" models have their refusal behaviour removed, so they answer without lecturing; they keep the original model's knowledge and skills.
+Every model is a quantised GGUF file run by llama.cpp (Vulkan). "Abliterated" / "Heresy" models have their refusal behaviour removed, so they answer without lecturing; they keep the original model's knowledge and skills.
 
 Speeds below were measured on this setup; "—" means not measured yet. Benchmark scores are the publishers' own figures from the model cards, linked in each row; they are not re-measured here.
 
@@ -35,29 +35,8 @@ Raising the throughput: `parallel = 1` (one conversation at a time) freed enough
 | Pictures | [Z-Image Turbo](https://huggingface.co/leejet/Z-Image-Turbo-GGUF) Q3_K | NVIDIA GPU | ~40 s per image |
 | Video | [Wan 2.1 T2V 1.3B](https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged), [Wan 2.2 TI2V 5B](https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF) | NVIDIA GPU | — |
 
-## On Google Colab (free T4, 15 GB) — `llm cloud start`
-
-Bigger models, reached through an SSH tunnel at `127.0.0.1:8180`. While connected, the chat uses them instead of the laptop's 8B and vision models.
-
-| Model | Quant | Use | Measured on T4 | Published benchmarks |
-|---|---|---|---|---|
-| [GLM-4.7 Flash Heresy](https://huggingface.co/mradermacher/GLM-4.7-Flash-absolute-heresy-i1-GGUF) (30B MoE) | i1-Q3_K_M | **uncensored** chat | 25–36 tok/s writing, ~300 tok/s reading | as GLM-4.7 Flash |
-| [GLM-4.7 Flash](https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF) (30B MoE) | UD-Q3_K_XL | Think, Code | 29 tok/s | AIME25 91.6 · GPQA 75.2 · SWE-bench Verified 59.2 |
-| [Gemma 4 26B-A4B](https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF) | UD-IQ4_XS + projector | Vision, many languages | 18.7 tok/s | MMLU-Pro 82.6 · GPQA 82.3 · LiveCodeBench 77.1 · τ²-bench 68.2 |
-
-Tried and dropped:
-
-| Model | Why |
-|---|---|
-| Qwen3.8 27B (official and [abliterated](https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated)) — GPQA 89.2, LiveCodeBench 90.3 | the best scores, but on a T4 (sm75) llama.cpp falls back to the CPU: unusably slow. Worth it on a newer GPU. |
-| Qwen3 14B / Qwen2.5 Coder 14B / Gemma 3 12B | the first lineup: 18 tok/s writing, 620 tok/s reading — replaced by the stronger GLM-4.7 / Gemma 4 set |
-| Qwen4 35B-A3B | smallest file 28.7 GB, too big for the T4 |
-
-Comparison: the laptop's 8B writes 6.7 tok/s, so Colab is 3–5× faster with much larger models. The free session can be reclaimed by Google; `llm cloud start` gets a new one (first start downloads ~40 GB on the Colab machine, about 4 minutes).
-
 ## Reproducing the measurements
 
 ```bash
 python3 ask.py "Chat · Qwen3 8B Abliterated" "Explain monsoon winds in 5 lines"   # prints tokens/s writing and reading
 ```
-Colab models answer the same API at `http://127.0.0.1:8180/v1/chat/completions`.

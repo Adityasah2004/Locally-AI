@@ -4,12 +4,12 @@
 const post = async (path, data = {}) => {
   let j;
   try { j = await (await fetch(TOOLS_API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })).json(); }
-  catch { throw new Error("The tools helper isn't running. Start it with: llm restart"); }
-  if (j.error) throw new Error(j.error.replace(/^\w+Error: /, "").replace(/^unknown planner request$/i, "The tools helper is still the old version. Run: llm restart"));
+  catch { throw new Error("The tools helper isn't running. Close Locally AI and open it again"); }
+  if (j.error) throw new Error(j.error.replace(/^\w+Error: /, "").replace(/^unknown planner request$/i, "The tools helper is still the old version. Close Locally AI and open it again"));
   return j;
 };
 const P = (op, data) => post("/planner/" + op, data);
-const conns = async () => { try { return await (await fetch(TOOLS_API + "/connectors")).json(); } catch { throw new Error("The tools helper isn't running. Start it with: llm restart"); } };
+const conns = async () => { try { return await (await fetch(TOOLS_API + "/connectors")).json(); } catch { throw new Error("The tools helper isn't running. Close Locally AI and open it again"); } };
 const svg = (p) => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const PAGES = {
   overview: { label: "Overview", icon: '<path d="M4 5h16M4 10h9M4 15h9M4 20h9M17 10h3v10h-3z"/>', draw: drawOverview },
@@ -18,7 +18,7 @@ const PAGES = {
   notes: { label: "Notes", icon: '<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/>', draw: drawNotes },
   tasks: { label: "Scheduled", icon: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M5 3L2 6M19 3l3 3"/>', draw: drawTasks },
   compare: { label: "Models", icon: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>', draw: drawCompare },
-  market: { label: "Apps and skills", icon: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/><path d="M16.500 3.500v7M13 7h7"/>', draw: drawMarket },
+  market: { label: "Apps", icon: '<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/><path d="M16.500 3.500v7M13 7h7"/>', draw: drawMarket },
 };
 let page = null, drawNo = 0, timer = 0;
 const X = '<path d="M6 6l12 12M18 6L6 18"/>';
@@ -29,10 +29,10 @@ for (const [k, d] of Object.entries(PAGES)) {
   b.onclick = (e) => { if (k === "notes") { flushNote(); note = null; } open(k); if (e.detail) b.blur(); }; $("wsNav").appendChild(b);
 }
 function open(k) {
+  closeSettings();
   flushNote(); if (typeof closeCanvas === "function") closeCanvas();
   page = k; sessionStorage.setItem("lai.ws", k);
   document.body.classList.add("ws-open"); $("ws").hidden = false; paintNav(); draw();
-  if (innerWidth <= 760) document.body.classList.add("collapsed");
 }
 window.wsClose = () => {
   if (!page) return;
@@ -42,7 +42,7 @@ window.wsClose = () => {
 window.wsRefresh = () => { badges(); if (page === "calendar" || page === "overview" || (page === "notes" && !noteDirty)) draw(); };
 const typing = () => page && $("ws").contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName) && !/^(checkbox|file)$/.test(document.activeElement.type) || !!(page && document.activeElement && document.activeElement.isContentEditable);
 window.wsBusy = () => noteDirty || !!noteAI || ov.busy.size > 0 || !!cmp.ctl || !!document.querySelector(".ws-dlg.open") || !!typing() || !!(reply && reply.body);
-function paintNav() { $("wsNav").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.p === page); if (b.dataset.p === page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
+function paintNav() { if (page) $("chatNav").removeAttribute("aria-current"); else $("chatNav").setAttribute("aria-current", "page"); $("wsNav").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.p === page); if (b.dataset.p === page) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); }
 /* Remembers which control had the focus, so the keyboard stays in place when a page is redrawn. */
 function focusMark() {
   const a = document.activeElement, w = $("ws"); if (!a || !w.contains(a) || a === document.body) return () => {}; const key = (x) => x.tagName + "|" + (x.getAttribute("aria-label") || x.textContent.slice(0, 40)), k = key(a), n = [...w.querySelectorAll(a.tagName)].filter(x => key(x) === k).indexOf(a);
@@ -222,7 +222,7 @@ async function drawOverview(h, body) {
   const stage = el("p", "quiet"); stage.style.marginBottom = "6px";
   const AI = /^(Choosing|Reading|Writing)/, show = (s) => { const w = /^(Choosing|Writing)/.test(s.stage); prog.classList.toggle("wait", w); prog.firstChild.style.width = w ? "" : `${Math.max(4, 100 * s.done / (s.total || 1))}%`; stage.textContent = s.stage.startsWith("Reading") ? `${s.stage} (${s.done + 1} of ${s.total}). Your model reads each page, so this takes a few minutes; you can use other pages meanwhile.` : `${s.stage}${s.total && !w ? `, ${s.done} of ${s.total}` : "…"}`; };
   body.append(err);
-  const old = r.votes === undefined; if (old) err.textContent = "Overview was updated, but the background helper is still the old version, so pages aren't read yet. Run “llm restart” in a terminal, then scan again.";
+  const old = r.votes === undefined; if (old) err.textContent = "Overview was updated, but the background helper is still the old version, so pages aren't read yet. Close Locally AI, open it again, then scan again.";
   else if (last.at && last.read == null && last.digest && !scan.running) body.append(el("p", "quiet", "This scan was made before pages were read. Scan again for better descriptions."));
   if (scan.running) {
     show(scan); body.append(stage, prog); let picking = AI.test(scan.stage), done = scan.done;
@@ -232,10 +232,10 @@ async function drawOverview(h, body) {
   if (!items.length) {
     if (!scan.running) { const m = el("div", "ws-empty"); m.append(el("h3", null, "See what's new in the things you follow"), el("p", null, last.note || "Scan checks news, Hacker News, GitHub, Product Hunt and Hugging Face for your topics. Then your own model reads the most promising pages and tells you what's in them."), btn("Scan now", "primary", act(() => P("radar/scan")))); main.appendChild(m); }
   } else {
-    if (last.digest) main.appendChild(el("p", "ov-digest", last.digest));
+    const lead = last.digest ? el("p", "ov-digest", last.digest) : null; if (lead) main.appendChild(lead);
     if (last.note && !scan.running) { const n = el("p", "quiet", last.note); n.style.marginBottom = "16px"; main.appendChild(n); }
     const picks = items.filter(i => i.pick);
-    if (picks.length) { const p = el("div", "picks"); for (const i of picks) { const d = el("div", "pick"); d.append(...[ext(i.url, i.title), el("p", null, i.why), alsoOn(i), el("small", null, sources[i.kind] + (i.num ? `, ${i.num.toLocaleString("en-IN")} ${i.unit}` : "") + (last.read != null && i.did_read === 0 ? ". The page couldn't be opened; this is its own description" : "")), ...itemActions(i, d, err)].filter(Boolean)); if ((i.read_from || []).length) { const s = d.querySelector(":scope > small"); s.append(". Read from "); i.read_from.forEach((y, k) => s.append(k ? " and " : "", ext(y.url, new URL(y.url).hostname.replace(/^www\./, "")))); } p.appendChild(d); } main.appendChild(p); }
+    if (picks.length) { const p = el("div", "picks"); for (const i of picks) { const d = el("div", "pick"); d.append(...[ext(i.url, i.title), el("p", null, i.why), alsoOn(i), el("small", null, sources[i.kind] + (i.num ? `, ${i.num.toLocaleString("en-IN")} ${i.unit}` : "") + (last.read != null && i.did_read === 0 ? ". The page couldn't be opened; this is its own description" : "")), ...itemActions(i, d, err)].filter(Boolean)); if ((i.read_from || []).length) { const s = d.querySelector(":scope > small"); s.append(". Read from "); i.read_from.forEach((y, k) => s.append(k ? " and " : "", ext(y.url, new URL(y.url).hostname.replace(/^www\./, "")))); } p.appendChild(d); } if (lead) { p.prepend(lead); p.classList.add("led"); } main.appendChild(p); }
     const rest = items.filter(i => !i.pick), topics = [...new Set(rest.map(i => i.topic).filter(Boolean))], byTopic = rest.filter(i => !ov.topic || i.topic === ov.topic), kinds = Object.keys(sources).filter(k => rest.some(i => i.kind === k));      // picks are shown above, not twice
     if (ov.topic && !topics.includes(ov.topic)) { ov.topic = ""; return drawOverviewAgain(h, body); } if (ov.kind !== "all" && !kinds.includes(ov.kind)) ov.kind = "all";
     const bar = el("div", "fd-bar"), list = byTopic.filter(i => ov.kind === "all" || i.kind === ov.kind);
@@ -243,11 +243,12 @@ async function drawOverview(h, body) {
       picker([{ value: "", label: "All topics" }, ...topics.map(x => ({ value: x, label: x }))], ov.topic, v => { ov.topic = v; ov.page = 1; draw(); })); main.appendChild(bar);
     // "Everything" mixes the sources instead of listing one after another
     let order = list; if (ov.kind === "all") { const q = kinds.map(k => list.filter(i => i.kind === k)); order = []; while (q.some(x => x.length)) q.forEach(x => x.length && order.push(x.shift())); }
-    const LIM = 15, pages = Math.max(1, Math.ceil(order.length / LIM)); ov.page = Math.min(Math.max(1, ov.page), pages);
+    const LIM = 16, pages = Math.max(1, Math.ceil(order.length / LIM)); ov.page = Math.min(Math.max(1, ov.page), pages);
+    const fds = el("div", "fds"); main.appendChild(fds);
     for (const i of order.slice((ov.page - 1) * LIM, ov.page * LIM)) {
       const d = el("div", "fd"), n = el("div", "num", i.num ? (i.num >= 10000 ? Math.round(i.num / 1000) + "k" : i.num.toLocaleString("en-IN")) : ""), t = el("div"), by = el("div", "by"); if (i.unit && i.num) n.appendChild(el("small", null, i.unit));
       if (i.new) by.append(el("b", null, "New"), "  "); by.append([sources[i.kind], i.kind === "news" || i.kind === "feeds" || i.kind === "hn" ? i.source.replace(/^www\./, "") : "", i.at ? ago(i.at) : ""].filter(Boolean).join(", "));
-      t.append(ext(i.url, i.title)); if (i.text) t.append(el("p", null, i.text)); const also = alsoOn(i); if (also) t.append(also); t.append(by); d.append(n, t, ...itemActions(i, d, err)); main.appendChild(d);
+      t.append(ext(i.url, i.title)); if (i.text) t.append(el("p", null, i.text)); const also = alsoOn(i); if (also) t.append(also); t.append(by); d.append(n, t, ...itemActions(i, d, err)); fds.appendChild(d);
     }
     if (!order.length) main.appendChild(el("p", "quiet", "Nothing here for this topic."));
     if (pages > 1) main.appendChild(pager(ov.page, pages, `${(ov.page - 1) * LIM + 1}–${Math.min(order.length, ov.page * LIM)} of ${order.length}`, n => { ov.page = n; ov.jump = true; draw(); }));
@@ -274,7 +275,7 @@ async function drawOverviewAgain(h, body) { const t = h.querySelector(".ttl"); t
 /* ---------- calendar and to-dos ---------- */
 let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1), picked = ymd(new Date()), calView = LS("lai.calView", "month");
 const monday = (d) => plus(d, -((d.getDay() + 6) % 7));
-const tint = (e) => e.color || (e.cal ? "#8fa8d6" : "#e08a5b");
+const tint = (e) => e.color || (e.cal ? "var(--cal)" : "var(--accent)");
 function agendaRow(e, pre = "") { const b = el("button", "ag"); b.style.setProperty("--c", tint(e)); const t = el("span", null, e.title); t.appendChild(el("small", null, pre + [evTime(e), e.location, e.cal_name].filter(Boolean).join(", "))); b.appendChild(t); b.onclick = () => eventDialog(e); return b; }
 async function drawCalendar(h, body) {
   const today = ymd(new Date()), week = calView === "week", first = week ? monday(day(picked)) : monday(month), n = week ? 7 : 42, last = plus(first, n - 1), err = errBox(), act = doer(err);
@@ -352,8 +353,8 @@ function todoSection(todos, act) {
 }
 function calSection(cals, act) {
   const s = section("Calendars", link(cals.length ? "Manage" : "Connect", () => openSettings("connectors")));
-  if (!cals.length) { s.appendChild(el("p", "quiet", "Connect Google Calendar, iCloud, Nextcloud and others to see and edit everything here.")); return s; }
-  for (const c of cals) { const r = el("div", "calrow"), l = el("label", "ck"), i = el("input"); r.style.setProperty("--c", c.color || "#8fa8d6"); i.type = "checkbox"; i.checked = !c.hidden; i.onchange = act(() => P("cals/update", { id: c.id, hidden: !i.checked })); l.append(i, el("span", null, c.name)); r.appendChild(l); if (c.error && !c.hidden) { const b = el("span", "bad", "Not updated"); b.title = c.error; r.appendChild(b); } s.appendChild(r); }
+  if (!cals.length) { s.appendChild(el("p", "quiet", "Connect iCloud, Nextcloud and others, or add a Google Calendar link, to see everything here.")); return s; }
+  for (const c of cals) { const r = el("div", "calrow"), l = el("label", "ck"), i = el("input"); r.style.setProperty("--c", c.color || "var(--cal)"); i.type = "checkbox"; i.checked = !c.hidden; i.onchange = act(() => P("cals/update", { id: c.id, hidden: !i.checked })); l.append(i, el("span", null, c.name)); r.appendChild(l); if (c.error && !c.hidden) { const b = el("span", "bad", "Not updated"); b.title = c.error; r.appendChild(b); } s.appendChild(r); }
   s.appendChild(link("Update now", act(() => P("cals/refresh")))); return s;
 }
 const REPEAT = [["", "Doesn't repeat"], ["FREQ=DAILY", "Every day"], ["FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", "Every weekday"], ["FREQ=WEEKLY", "Every week"], ["FREQ=MONTHLY", "Every month"], ["FREQ=YEARLY", "Every year"]];
@@ -382,9 +383,9 @@ async function eventDialog(e, onDay, mins) {
     if (e && !rep.some(x => x.value === e.rrule)) rep.push({ value: e.rrule, label: "Custom (keep as is)" });
     const rv = e ? (e.remind == null ? "" : e.remind) : 10; if (!rem.some(x => x.value === rv)) rem.push({ value: rv, label: `${rv} minutes before` });
     const rp = picker(rep, e ? e.rrule : ""), rm = picker(rem, rv); let cp = null;
-    if (!(remote && e.kind === "google")) c1.append(el("label", null, "Repeat"), rp); if (!remote) c2.append(el("label", null, "Notify me"), rm); g2.append(c1, c2); if (c1.children.length || c2.children.length) d.appendChild(g2);
+    c1.append(el("label", null, "Repeat"), rp); if (!remote) c2.append(el("label", null, "Notify me"), rm); g2.append(c1, c2); if (c1.children.length || c2.children.length) d.appendChild(g2);
     const own = cals.filter(c => c.writable && !c.hidden);
-    if (!e && own.length) { d.appendChild(el("label", null, "Calendar")); cp = picker([{ value: "", label: "Only on this laptop" }, ...own.map(c => ({ value: c.id, label: c.name }))], own.some(c => c.id === dflt) ? dflt : ""); d.appendChild(cp); }
+    if (!e && own.length) { d.appendChild(el("label", null, "Calendar")); cp = picker([{ value: "", label: "Only on this computer" }, ...own.map(c => ({ value: c.id, label: c.name }))], own.some(c => c.id === dflt) ? dflt : ""); d.appendChild(cp); }
     const loc = labelled(d, "Place", inp("text", e && e.location)), notes = labelled(d, "Notes", inp("area", e && e.notes));
     if (remote) d.appendChild(el("p", "quiet", `Saved in ${e.cal_name}.${e.series ? " Changes apply to this date only." : ""}${e.guests ? " Guests won't be emailed about changes made here." : ""}`));
     const act = el("div", "actions"), done = () => { close(); draw(); }, many = e && (e.rrule || e.series); let armed = false;
@@ -394,7 +395,7 @@ async function eventDialog(e, onDay, mins) {
     }
     act.append(mbtn("Cancel", "", close), mbtn("Save", "primary", attempt(async () => {
       const A = all.box.checked; if (!sd.value || !ed.value || (!A && (!st.value || !et.value))) throw new Error("Choose the start and end.");
-      await P("events/save", { id: e && e.id, cal: cp ? cp.value : undefined, title: title.value, all_day: A, start: A ? sd.value : `${sd.value}T${st.value}`, end: A ? ymd(plus(day(ed.value), 1)) : `${ed.value}T${et.value}`, rrule: remote && e.kind === "google" ? "" : rp.value, remind: rm.value === "" ? null : rm.value, location: loc.value, notes: notes.value });
+      await P("events/save", { id: e && e.id, cal: cp ? cp.value : undefined, title: title.value, all_day: A, start: A ? sd.value : `${sd.value}T${st.value}`, end: A ? ymd(plus(day(ed.value), 1)) : `${ed.value}T${et.value}`, rrule: rp.value, remind: rm.value === "" ? null : rm.value, location: loc.value, notes: notes.value });
       picked = sd.value; month = new Date(day(picked).getFullYear(), day(picked).getMonth(), 1); done();
     })));
     d.append(err, act);
@@ -413,16 +414,16 @@ window.wsConnectors = async (box, c) => {
   else box.appendChild(el("p", "quiet", "Read, sort and answer mail with your own model."));
   const am = el("div", "add"); am.append(btn("Connect Gmail", (c.mail || []).some(a => a.id === "gmail") ? "" : "primary", gmailDialog), btn("Connect another mail server", "", mailDialog)); box.appendChild(am);
   box.appendChild(el("h5", null, "Calendars")); const list = el("div"); box.appendChild(list);
-  const ac = el("div", "add"); ac.append(btn(c.google ? "Reconnect Google Calendar" : "Connect Google Calendar", c.google ? "" : "primary", googleDialog), btn("Connect a CalDAV server", "", caldavDialog), btn("Add an iCal link", "", icalDialog), btn("Import or export a file", "", fileDialog)); box.appendChild(ac);
+  const ac = el("div", "add"); ac.append(btn("Connect a CalDAV server", "", caldavDialog), btn("Add an iCal link", "", icalDialog), btn("Import or export a file", "", fileDialog)); box.appendChild(ac);
   try {
     const { cals, default: d } = await P("cals/list");
     if (!cals.length) list.appendChild(el("p", "quiet", "See your other calendars next to your own events, and add events to them."));
-    const own = cals.filter(x => x.writable); if (own.length) list.appendChild(row("Save new events in", "Also used when you ask in a chat.", picker([{ value: "", label: "Only on this laptop" }, ...own.map(x => ({ value: x.id, label: x.name }))], d, v => P("cals/default", { id: v }).catch(e => { err.textContent = e.message; }))));
-    const groups = [...(c.google ? [["google", "Google Calendar", "Two-way"]] : []), ...(c.caldav || []).map(a => [a.id, a.name, `${a.user}, two-way`]), ...(cals.some(x => x.kind === "ics") ? [["", "iCal links", "Read-only"]] : [])];
+    const own = cals.filter(x => x.writable); if (own.length) list.appendChild(row("Save new events in", "Also used when you ask in a chat.", picker([{ value: "", label: "Only on this computer" }, ...own.map(x => ({ value: x.id, label: x.name }))], d, v => P("cals/default", { id: v }).catch(e => { err.textContent = e.message; }))));
+    const groups = [...(c.caldav || []).map(a => [a.id, a.name, `${a.user}, two-way`]), ...(cals.some(x => x.kind === "ics") ? [["", "iCal links", "Read-only"]] : [])];
     for (const [id, name, sub] of groups) {
       list.appendChild(row(name, sub, id ? sure("Disconnect", () => P("cals/disconnect", { account: id })) : null));
       for (const x of cals.filter(y => y.account === id)) {
-        const n = tgl(x.notify, v => P("cals/update", { id: x.id, notify: v }).catch(e => { err.textContent = e.message; }), "Notify 10 minutes before events in " + x.name), sw = el("span", "swatch"); sw.style.setProperty("--c", x.color || "#8fa8d6");
+        const n = tgl(x.notify, v => P("cals/update", { id: x.id, notify: v }).catch(e => { err.textContent = e.message; }), "Notify 10 minutes before events in " + x.name), sw = el("span", "swatch"); sw.style.setProperty("--c", x.color || "var(--cal)");
         const r = row(x.name, x.hidden ? "Hidden" : x.error || `Updated ${ago(x.synced)}${x.writable ? "" : ", read-only"}`, el("small", "quiet", "Notify"), n, id ? null : sure("Remove", () => P("cals/remove", { id: x.id }))); r.classList.add("sub"); r.prepend(sw); list.appendChild(r);
       }
     }
@@ -451,39 +452,25 @@ function mailDialog() {
     })); act.append(mbtn("Cancel", "", close), next); a.onkeydown = (e) => { if (e.key === "Enter" && !g) next.click(); };
   });
 }
-function googleDialog() {
-  dialog("Connect Google Calendar", (d, close, attempt, err) => {
-    d.appendChild(el("p", "quiet", "Google only allows calendar changes from a registered app, so you register this one for yourself, once. It's free and takes about five minutes."));
-    steps(d, ["Create a project in ", ext("https://console.cloud.google.com/projectcreate", "Google Cloud"), ", then ", ext("https://console.cloud.google.com/apis/library/calendar-json.googleapis.com", "turn on the Google Calendar API"), " in it."],
-      ["Set up the ", ext("https://console.cloud.google.com/auth/overview", "consent screen"), ": choose External and use your own email. Under Audience, press “Publish app”. Otherwise Google signs you out every 7 days."],
-      ["Under ", ext("https://console.cloud.google.com/auth/clients", "Clients"), ", create one of type “Desktop app” and copy its ID and secret here."],
-      "Google will warn that the app isn't verified. That's expected, because it's your own: choose Advanced, then continue, and tick every box.");
-    const i = labelled(d, "Client ID", inp("text", "", "….apps.googleusercontent.com")), s = labelled(d, "Client secret", inp("password")); s.autocomplete = "off"; const msg = el("p", "quiet"), act = el("div", "actions");
-    act.append(mbtn("Cancel", "", close), mbtn("Sign in with Google", "primary", attempt(async () => {
-      const before = (await P("cals/list")).cals.filter(x => x.account === "google").length, was = (await conns()).google, r = await P("cals/google", { client_id: i.value, client_secret: s.value }); window.open(r.url, "_blank", "noopener"); msg.textContent = "Finish signing in in the new tab. This window closes by itself.";
-      const t0 = Date.now(); const look = async () => { if (!(d.isConnected && d.parentNode.classList.contains("open"))) return; const c = await conns().catch(() => null), n = c && c.google ? (await P("cals/list").catch(() => ({ cals: [] }))).cals.filter(x => x.account === "google").length : 0; if (n && (!was || !before || Date.now() - t0 > 20000)) { close(); return connChanged(); } if (Date.now() - t0 < 9e5) setTimeout(look, 2000); }; setTimeout(look, 3000);
-    }))); d.append(msg, el("p", "quiet", "Only want to look? “Add an iCal link” needs none of this."), err, act);
-  });
-}
 const DAV = [["", "Another server"], ["https://caldav.icloud.com", "iCloud"], ["https://caldav.fastmail.com", "Fastmail"], ["https://calendar.zoho.in/caldav", "Zoho (India)"], ["https://calendar.zoho.com/caldav", "Zoho"], ["https://caldav.calendar.yahoo.com", "Yahoo"]];
 function caldavDialog() {
   dialog("Connect a CalDAV server", (d, close, attempt, err) => {
     d.appendChild(el("label", null, "Provider")); const u = inp("text", "", "https://cloud.example.com/remote.php/dav"); d.appendChild(picker(DAV.map(([value, label]) => ({ value, label })), "", v => { u.value = v; }));
     labelled(d, "Server address", u); const us = labelled(d, "User name", inp("text", "", "Often your email address")), p = labelled(d, "Password", inp("password")); p.autocomplete = "off";
-    d.appendChild(el("p", "quiet", "iCloud, Fastmail, Zoho and Yahoo need an app password from their security settings. Google Calendar has its own button.")); const act = el("div", "actions");
+    d.appendChild(el("p", "quiet", "iCloud, Fastmail, Zoho and Yahoo need an app password from their security settings. For Google Calendar, use “Add an iCal link”.")); const act = el("div", "actions");
     act.append(mbtn("Cancel", "", close), mbtn("Connect", "primary", attempt(async () => { await P("cals/caldav", { url: u.value, user: us.value, password: p.value }); close(); await connChanged(); }))); d.append(err, act);
   });
 }
 function icalDialog() {
   dialog("Add an iCal link", (d, close, attempt, err) => {
     const n = labelled(d, "Name", inp("text", "", "e.g. Work")), u = labelled(d, "Private address", inp("password", "", "https://…/basic.ics")); u.autocomplete = "off";
-    d.appendChild(el("p", "quiet", "In Google Calendar on the web: Settings, your calendar, Integrate calendar, “Secret address in iCal format”. Read-only, updated every 15 minutes. Anyone with the address can read the calendar, so it stays on this laptop.")); const act = el("div", "actions");
+    d.appendChild(el("p", "quiet", "In Google Calendar on the web: Settings, your calendar, Integrate calendar, “Secret address in iCal format”. Read-only, updated every 15 minutes. Anyone with the address can read the calendar, so it stays on this computer.")); const act = el("div", "actions");
     act.append(mbtn("Cancel", "", close), mbtn("Add calendar", "primary", attempt(async () => { await P("cals/add", { name: n.value, url: u.value }); close(); await connChanged(); }))); d.append(err, act);
   });
 }
 function fileDialog() {
   dialog("Calendar files", (d, close, attempt, err) => {
-    const msg = el("p", "quiet", "Import copies the events of an .ics file into your own calendar on this laptop. Export saves that calendar as a file."), f = el("input"); f.type = "file"; f.accept = ".ics,text/calendar"; f.hidden = true;
+    const msg = el("p", "quiet", "Import copies the events of an .ics file into your own calendar on this computer. Export saves that calendar as a file."), f = el("input"); f.type = "file"; f.accept = ".ics,text/calendar"; f.hidden = true;
     f.onchange = attempt(async () => { if (!f.files[0]) return; const r = await P("events/import", { ics: await f.files[0].text() }); f.value = ""; msg.textContent = `Added ${r.added} events.` + (r.already_there ? ` ${r.already_there} were already here.` : "") + (r.skipped ? ` ${r.skipped} were unusual and simplified or left out.` : ""); if (page) draw(); });
     const act = el("div", "actions"); act.append(mbtn("Export", "", attempt(async () => saveBlob(new Blob([(await P("events/export")).ics], { type: "text/calendar" }), "locally-ai.ics"))), mbtn("Import a file", "primary", () => f.click()), mbtn("Close", "", close)); d.append(msg, f, err, act);
   });
@@ -600,7 +587,7 @@ let wallTop = 0;
 function openNote(n, from) { const b = $("ws").querySelector(".ws-body"); if (b && !note) wallTop = b.scrollTop; note = n; notePlain = false; return morph(from, draw); }
 async function closeNote() { flushNote(); await saving; const id = note && note.id; note = null; if (page !== "notes") return; await morph(null, async () => { const s = $("ws").querySelector(".sheet"); if (s) s.style.viewTransitionName = ""; await draw(); const c = id && $("ws").querySelector(`[data-note="${id}"]`); if (c) c.style.viewTransitionName = "sheet"; }); const c = id && $("ws").querySelector(`[data-note="${id}"]`); if (c) c.focus({ preventScroll: true }); }
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && page === "notes" && note && !document.querySelector(".ws-dlg.open, .modalwrap.open, .menu.open") && !e.defaultPrevented) { if (noteAI) return; const a = $("ws").querySelector(".ai-box .cl"); if (a) a.click(); else closeNote(); } });
-async function drawNotes(h, body) { if (note && note.id && !noteDirty) note = (await P("notes/get", { id: note.id }).catch(() => ({ note: null }))).note; return note ? drawNote(h, body) : drawWall(h, body); }
+async function drawNotes(h, body) { if (note && note.id && !noteDirty) note = (await P("notes/get", { id: note.id }).catch(() => ({ note: null }))).note; if (note && !note.id && note.body === undefined) note = null; return note ? drawNote(h, body) : drawWall(h, body); }
 /* All notes as cards, tinted by their first tag */
 async function drawWall(h, body) {
   await saving; body.parentNode.dataset.v = "wall"; const ask = () => P("notes/list", { q: noteQ, tag: noteTag, sort: noteSort }); let res = await ask(); if (noteTag && !res.tags.length && !noteQ) { noteTag = ""; res = await ask(); }
@@ -619,7 +606,7 @@ async function drawWall(h, body) {
 const PIN = '<path d="M9 4h6l-1 6 3.500 3.500v1.500h-11v-1.500L10 10zM12 15v6"/>';
 /* One note as a page of its own */
 async function drawNote(h, body) {
-  await saving; body.parentNode.dataset.v = "note"; const n = note, waiting = n.id && /^\*Your model is reading about this/m.test(n.body); if (waiting) timer = setTimeout(() => { if (page === "notes" && note === n && !document.querySelector(".ws-dlg.open") && !typing()) draw(); else if (page === "notes" && note === n) timer = setTimeout(draw, 4000); }, 3000);
+  await saving; if (!note || note.body === undefined) { noteDirty = false; return drawNotes(h, body); } body.parentNode.dataset.v = "note"; const n = note, waiting = n.id && /^\*Your model is reading about this/m.test(n.body); if (waiting) timer = setTimeout(() => { if (page === "notes" && note === n && !document.querySelector(".ws-dlg.open") && !typing()) draw(); else if (page === "notes" && note === n) timer = setTimeout(draw, 4000); }, 3000);
   const all = (await P("notes/list", {}).catch(() => ({ tags: [] }))).tags, sheet = el("article", "sheet"), st = el("span", "st"), t = inp("area", n.title, "Title"), nerr = errBox(), aiBox = el("div", "ai-slot"), hue = tagHue((n.tags || [])[0]); if (hue != null) { sheet.style.setProperty("--h", hue); sheet.classList.add("tint"); } sheet.style.viewTransitionName = "sheet"; st.setAttribute("role", "status"); n._list = () => { const x = tagHue((n.tags || [])[0]); sheet.classList.toggle("tint", x != null); if (x != null) sheet.style.setProperty("--h", x); };
   t.setAttribute("aria-label", "Title"); t.maxLength = 200; t.rows = 1; t.className = "title"; const fitT = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }, can = richOK(n.body), rich = can && !notePlain, view = !can && !notePlain && !waiting; let ed = null;
   const words = () => { const k = ((ed ? ed.get() : n.body).match(/\S+/g) || []).length; return `${k} word${k === 1 ? "" : "s"}`; }; noteState = (s) => { st.textContent = s === "Saved" ? `Saved, ${words()}` : s; };
@@ -676,14 +663,24 @@ function routine(x, act) {
   const nm = el("h3", null, x.name), st = el("p", "st", busy ? l.stage + "…" : l && l.status === "error" ? "The last run failed" : !x.enabled ? "Off" : x.next_run ? `Runs ${until(x.next_run)}` : "Finished"); if (l && l.status === "error" && !busy) st.classList.add("bad"); d.append(nm, st); if (busy) d.appendChild(waitBar());
   const b = el("footer"), go = btn(busy ? "Running…" : l && l.status === "error" ? "Try again" : "Run now", "", act(async () => { await P("tasks/run", { id: x.id }); })); go.disabled = !!busy; b.append(go, btn("Edit", "", () => taskDialog(x))); d.appendChild(b); return d;
 }
+/* What runs on each of the next seven days */
+function weekAhead(tasks) {
+  const g = el("section", "ahead"), now = new Date(); g.setAttribute("aria-label", "The week ahead");
+  for (let i = 0; i < 7; i++) {
+    const d = plus(now, i), wd = (d.getDay() + 6) % 7, c = el("div"), h = el("h4"), l = []; h.append(el("b", null, i === 0 ? "Today" : i === 1 ? "Tomorrow" : fmt(d, { weekday: "short" })), " " + fmt(d, { day: "numeric", month: "short" })); c.append(h);
+    for (const t of tasks) { const s = t.schedule; if (!t.enabled) continue; const at = s.kind === "daily" || (s.kind === "weekly" && s.days.includes(wd)) ? s.time : s.kind === "once" && s.at.slice(0, 10) === ymd(d) ? s.at.slice(11, 16) : ""; if (at && !(i === 0 && at < hm(now))) l.push([at, t]); else if (s.kind === "hours") l.push(["", t]); }
+    l.sort((a, b) => a[0].localeCompare(b[0])).forEach(([at, t]) => { const b = el("button"); b.append(el("time", null, at ? clock(when(`2026-01-01T${at}`)) : `Every ${t.schedule.every} h`), t.name); b.title = t.name; b.onclick = () => taskDialog(t); c.append(b); }); g.append(c);
+  }
+  return g;
+}
 async function drawTasks(h, body) {
   const [{ tasks }, sum, { runs }] = await Promise.all([P("tasks/list"), P("summary"), P("runs/recent")]), err = errBox(), act = doer(err);
   if (runs.some(x => x.status === "running")) timer = setTimeout(() => { if (page === "tasks" && !document.querySelector(".ws-dlg.open") && !typing()) draw(); else if (page === "tasks") timer = setTimeout(draw, 4000); }, 3000);
-  const hero = el("section", "hero2"); h.append(btn("Set up by hand", "", () => taskDialog())); hero.append(el("h3", "ask", tasks.length ? "What else should run by itself?" : "What should your model do by itself, and when?"), wordsBar(err), err); const ideas = TEMPLATES.filter(x => !tasks.some(y => y.name === x.name)); if (ideas.length) { const o = el("div", "opts"); ideas.forEach(x => { const b = el("button", "opt", x.name); b.title = x.prompt; b.onclick = () => taskDialog(null, x); o.appendChild(b); }); hero.appendChild(o); } body.appendChild(hero);
+  const hero = el("section", "hero2"); h.append(btn("Set up by hand", "", () => taskDialog())); hero.append(el("h3", "ask", tasks.length ? "What else should run by itself?" : "What should your model do by itself, and when?"), wordsBar(err), err); const ideas = TEMPLATES.filter(x => !tasks.some(y => y.name === x.name)); if (ideas.length && !tasks.length) { const o = el("div", "opts"); ideas.forEach(x => { const b = el("button", "opt", x.name); b.title = x.prompt; b.onclick = () => taskDialog(null, x); o.appendChild(b); }); hero.appendChild(o); } if (!tasks.length) body.appendChild(hero);
   if (sum.low_battery && tasks.some(x => x.enabled)) hero.appendChild(el("p", "quiet mid2", "Battery is low, so tasks are waiting for the charger. “Run now” still works."));
   if (tasks.length) hero.classList.add("less"); else { hero.classList.add("solo"); hero.appendChild(el("p", "quiet mid2", "The result appears here with a notification. Tasks run while Locally AI is on; one missed by less than 12 hours runs when it starts again.")); return; }
-  const g = el("div", "rts"); [...tasks].sort((a, b) => !!b.enabled - !!a.enabled || (a.next_run || 9e12) - (b.next_run || 9e12)).forEach(x => g.appendChild(routine(x, act))); body.appendChild(g);
-  const f = el("section", "feed2"); f.appendChild(el("h3", "sec", "Results")); body.appendChild(f); if (!runs.length) { f.appendChild(el("p", "quiet", "Results show up here after a task has run.")); return; }
+  const g = el("div", "rts"); [...tasks].sort((a, b) => !!b.enabled - !!a.enabled || (a.next_run || 9e12) - (b.next_run || 9e12)).forEach(x => g.appendChild(routine(x, act))); const cols = el("div", "sched"), left = el("div"); left.append(hero, g); cols.append(left); body.append(weekAhead(tasks), cols);
+  const f = el("section", "feed2"); f.appendChild(el("h3", "sec", "Results")); cols.appendChild(f); if (!runs.length) { f.appendChild(el("p", "quiet", "Results show up here after a task has run.")); return; }
   if (openRun === null) openRun = (runs.find(x => !x.seen && x.status !== "running") || runs.find(x => x.status === "done") || runs[0]).id; let last = "";
   for (const x of runs) {
     const d = new Date(x.started * 1000), k = ymd(d) === ymd(new Date()) ? "Today" : ymd(d) === ymd(plus(new Date(), -1)) ? "Yesterday" : fmt(d, { weekday: "long", day: "numeric", month: "long" }); if (k !== last) f.appendChild(el("h4", null, last = k));
@@ -705,7 +702,7 @@ function taskDialog(t, preset, fromWords) {
     const time = inp("time", s.time || "08:00"), every = inp("number", s.every || 6), at = inp("datetime-local", s.at || `${ymd(plus(new Date(), 1))}T09:00`), days = DAYS.map((n, i) => check(n, (s.days || [0]).includes(i))); every.min = 1; every.max = 168;
     const paint = () => { extra.replaceChildren(); if (kind.value === "weekly") { const w = el("div", "line"); w.style.marginTop = "10px"; w.append(...days); extra.appendChild(w); }
       if (kind.value === "hours") labelled(extra, "Hours between runs", every); else if (kind.value === "once") labelled(extra, "Date and time", at); else labelled(extra, "Time", time); }; paint();
-    d.appendChild(el("label", null, "Model")); const ids = models.filter(m => !isCloud(m.id) && /^(Chat|Fast|Think|Code)/.test(m.id)); const mp = picker([{ value: "", label: "Default (Qwen3 8B)" }, ...ids.map(m => ({ value: m.id, label: shortName(m.id), group: groupOf(m.id) }))], x.model || ""); d.appendChild(mp);
+    d.appendChild(el("label", null, "Model")); const ids = models.filter(m => /^(Chat|Fast|Think|Code)/.test(m.id)); const mp = picker([{ value: "", label: "Default (Qwen3 8B)" }, ...ids.map(m => ({ value: m.id, label: shortName(m.id), group: groupOf(m.id) }))], x.model || ""); d.appendChild(mp);
     const tryBox = el("div", "try"), tryIt = mbtn("Try it now", "", async () => {
       err.textContent = ""; if (/\[topic\]/.test(prompt.value)) { err.textContent = "Replace [topic] with what you want to follow."; return; } tryIt.disabled = true; const line = el("p", "quiet", "Starting…"); tryBox.replaceChildren(line, waitBar());
       try { const { id } = await P("tasks/try", { prompt: prompt.value, model: mp.value, sources: src.filter(c => c.box.checked).map(c => c.k) }); for (;;) { await new Promise(z => setTimeout(z, 1200)); if (!(d.isConnected && d.parentNode.classList.contains("open"))) return; const x = await P("tasks/tried", { id }); if (x.status === "running") { line.textContent = x.stage + "…"; continue; } if (x.status === "error") throw new Error(x.output); const m = el("div", "md res"); m.innerHTML = md(x.output); tryBox.replaceChildren(el("p", "quiet", "This is what you'd get. Nothing is saved yet."), m); break; } }
@@ -743,7 +740,7 @@ async function drawInbox(h, body) {
   }
   const m = mail.messages.find(x => x.id === openMail); if (!m) { const e = el("p", "quiet", "Choose an email to read it."); e.style.margin = "auto"; right.appendChild(e); return; }
   const back = btn("Back to the list", "", () => { openMail = null; draw(); }); back.style.cssText = "align-self:start;margin-bottom:12px"; if (innerWidth <= 860) right.appendChild(back);
-  const tx = el("div", "tx"), err = errBox(); right.append(el("h3", null, m.subject || "(no subject)"), el("div", "hd", `${m.from}${m.account && al.length > 1 ? `, to ${m.account}` : ""}${isNaN(new Date(m.date)) ? "" : `, ${fmt(new Date(m.date), { weekday: "short", day: "numeric", month: "short" })} ${clock(new Date(m.date))}`}`), tx);
+  const shut = icon(X, "Close (Esc)", () => { openMail = null; draw(); }); shut.classList.add("shut"); right.append(shut); const tx = el("div", "tx"), err = errBox(); right.append(el("h3", null, m.subject || "(no subject)"), el("div", "hd", `${m.from}${m.account && al.length > 1 ? `, to ${m.account}` : ""}${isNaN(new Date(m.date)) ? "" : `, ${fmt(new Date(m.date), { weekday: "short", day: "numeric", month: "short" })} ${clock(new Date(m.date))}`}`), tx);
   const put = (r) => { tx.replaceChildren(...linkify(r.body || "(no text)")); if (r.attachments.length) tx.append(`\n\nAttached: ${r.attachments.join(", ")}`); };
   if (mailText[m.id]) put(mailText[m.id]); else { tx.textContent = "Opening…"; post("/gmail/read", { id: m.id }).then(r => { mailText[m.id] = r; put(r); }).catch(e => { tx.textContent = ""; err.textContent = e.message; }); }
   const rp = el("div", "rp"), l = el("div", "l"), hint = inp("text", reply ? reply.hint : "", "What do you want to say? For example: yes, Tuesday works"), go = btn(reply && reply.body ? "Write it again" : "Write a reply", "", async () => {
@@ -752,6 +749,11 @@ async function drawInbox(h, body) {
   if (reply && reply.id === m.id && reply.body) { const a = inp("area", reply.body); a.setAttribute("aria-label", "Your reply"); a.oninput = () => { reply.body = a.value; }; const msg = el("span", "quiet", `To ${reply.to}`), sv = btn("Save to drafts", "primary", async () => { sv.disabled = true; err.textContent = ""; try { await post("/gmail/draft", { to: reply.to, subject: reply.subject, in_reply_to: reply.in_reply_to, account: reply.account, body: a.value }); msg.textContent = "Saved in your drafts. Open your mail app to send it."; reply = null; } catch (e) { err.textContent = e.message; sv.disabled = false; } }), f = el("div", "l"); f.style.alignItems = "center"; f.append(sv, msg); rp.append(a, f); }
   right.appendChild(rp);
 }
+document.addEventListener("keydown", (e) => {
+  if (page !== "inbox" || !mail || e.ctrlKey || e.metaKey || e.altKey || typing() || $("settings").classList.contains("open") || document.querySelector(".ws-dlg.open, .menu.open, #find:not([hidden])")) return;
+  if (e.key === "Escape" && openMail) { if (reply && reply.body) return; openMail = null; return draw(); }
+  const step = { ArrowDown: 1, j: 1, ArrowUp: -1, k: -1 }[e.key]; if (!step) return; const l = [...$("ws").querySelectorAll(".mail")]; if (!l.length) return; e.preventDefault(); const at = l.findIndex(x => x === document.activeElement || (document.activeElement === document.body && x.classList.contains("on"))), b = l[Math.max(0, Math.min(l.length - 1, at + step))]; b.focus(); b.scrollIntoView({ block: "nearest" }); if (openMail) b.click();
+});
 function linkify(text) { return text.split(/(https?:\/\/[^\s<>"')\]]+)/).map((x, i) => i % 2 ? (() => { const a = ext(x, x.length > 70 ? x.slice(0, 67) + "…" : x); a.title = x; return a; })() : x); }
 async function sortMail() {
   const box = mail, todo = box.messages.filter(m => !m.sorted); delete box.error; const show = () => { if (page === "inbox" && !typing()) draw(); };
@@ -760,7 +762,7 @@ async function sortMail() {
   sorting = ""; show();
 }
 
-/* ---------- compare, and models for this laptop ---------- */
+/* ---------- compare, and models for this computer ---------- */
 const cmp = { a: "", b: "", prompt: "", ctl: null, res: null, voted: "", err: "", tab: "mine", mode: "one", more: false, kind: "all", use: "", asking: false, topic: "Everyday", set: null, board: "" };
 const QSETS = {
   "Everyday": ["Suggest a simple dinner for four people with rice, tomatoes, eggs and spinach, with short steps.", "Write a polite message to my landlord asking to fix a leaking tap this week.", "Explain what inflation is to a 12-year-old, with an example from an Indian market.", "I have 3 hours free on Sunday and want to start exercising. Give me a realistic plan.", "What should I check before buying a second-hand laptop?"],
@@ -772,7 +774,7 @@ const QSETS = {
 };
 async function ask(model, prompt, r, paint, short) {
   const t0 = performance.now();
-  const res = await fetch(apiFor(model) + "/v1/chat/completions", { method: "POST", signal: cmp.ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model, stream: true, max_tokens: 1500, messages: [{ role: "system", content: "You are a helpful assistant." + (short ? " Answer in under 180 words." : "") }, { role: "user", content: prompt }] }) });
+  const res = await fetch(API + "/v1/chat/completions", { method: "POST", signal: cmp.ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model, stream: true, max_tokens: 1500, messages: [{ role: "system", content: "You are a helpful assistant." + (short ? " Answer in under 180 words." : "") }, { role: "user", content: prompt }] }) });
   if (!res.ok) { let m = `Error ${res.status}`; try { m = (await res.json()).error.message || m; } catch {} throw new Error(m); }
   const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "";
   for (;;) {
@@ -793,8 +795,8 @@ function factsTable(rs) {
 function winnerRow(ids) { const b = el("div", "cmp-vote"); ids.forEach((id, i) => b.append(btn(`Chat with ${shortName(id)}`, i ? "" : "primary", () => chatWith(id)))); return b; }
 const cmpModels = () => { const ids = models.filter(m => !/^Translate/.test(m.id)); return [{ value: "", label: "Surprise me" }, ...ids.map(m => ({ value: m.id, label: shortName(m.id), group: groupOf(m.id) }))]; };
 function pickTwo() {
-  const pool = models.filter(m => /^(Chat|Fast|Think|Code|Reason)/.test(m.id) && !isCloud(m.id)).map(m => m.id), any = (not) => { const p = pool.filter(x => !not.includes(x)); return p[Math.floor(Math.random() * p.length)]; }, a = cmp.a || any([cmp.b]), b = cmp.b || any([a]);
-  if (controller) throw new Error("Wait for the chat reply to finish first."); if (!a || !b) throw new Error("The models aren't running. Start them with: llm start"); if (a === b) throw new Error("Choose two different models."); return [a, b];
+  const pool = models.filter(m => /^(Chat|Fast|Think|Code|Reason)/.test(m.id)).map(m => m.id), any = (not) => { const p = pool.filter(x => !not.includes(x)); return p[Math.floor(Math.random() * p.length)]; }, a = cmp.a || any([cmp.b]), b = cmp.b || any([a]);
+  if (controller) throw new Error("Wait for the chat reply to finish first."); if (!a || !b) throw new Error("The models aren't running. Close Locally AI and open it again"); if (a === b) throw new Error("Choose two different models."); return [a, b];
 }
 const MODEL_TABS = [["mine", "My models"], ["get", "Get more"], ["compare", "Compare"]];
 async function drawCompare(h, body) {
@@ -806,9 +808,11 @@ const sayGroup = { Fast: "Quick answers", Chat: "Everyday chat and writing", Thi
 async function drawMine(h, body) {
   const [c, { models: files }] = await Promise.all([P("models/config"), P("models/installed")]), err = errBox(), uniq = new Map(files.map(f => [f.path, f.size])), def = LS("lai.defaultModel", ""), redo = () => { if (page === "compare" && cmp.tab === "mine" && !document.querySelector(".ws-dlg.open")) draw(); };
   subtitle(h, `${files.length} models, ${gb([...uniq.values()].reduce((a, b) => a + b, 0))}. ${gb(c.free)} free.`); body.append(err, jobsBox(redo)); pollInst(); let g = ""; const order = ["Chat", "Fast", "Think", "Reason", "Code", "Vision", "Translate"], pos = (x) => { const n = order.indexOf(groupOf(x.id)); return n < 0 ? 99 : n; };
+  const HUE = { Chat: 24, Fast: 130, Think: 275, Reason: 300, Code: 215, Vision: 185, Translate: 340 }, kinds = {}, seen = new Set(); for (const f of files) if (f.exists && !seen.has(f.path)) { seen.add(f.path); const k = groupOf(f.id); kinds[k] = (kinds[k] || 0) + f.size; }
+  if (files.length) { const all = Object.values(kinds).reduce((a, b) => a + b, 0) + c.free, bar = el("div", "disk"), say = el("div", "disk-say"); bar.setAttribute("aria-hidden", "true"); for (const k of [...order, ...Object.keys(kinds).filter(x => !order.includes(x))]) if (kinds[k]) { const i = el("i"), t = el("span", null, `${k} ${gb(kinds[k])}`); i.style.width = 100 * kinds[k] / all + "%"; for (const x of [i, t]) x.style.setProperty("--h", HUE[k] ?? 30); bar.append(i); say.append(t); } bar.append(el("i", "free")); say.append(el("span", "left", `Free ${gb(c.free)}`)); body.append(bar, say); }
   const grid = el("div", "tiles"); body.appendChild(grid); g = grid;
   for (const m of files.sort((a, b) => pos(a) - pos(b) || a.id.localeCompare(b.id))) {
-    const on = models.find(x => x.id === m.id), ok = m.exists && on, d = el("article", "tile" + (ok ? "" : " off")), go = el("button", "main2"), hd = el("span", "kind", groupOf(m.id)); hd.style.setProperty("--h", { Chat: 24, Fast: 95, Think: 275, Reason: 275, Code: 215, Vision: 185, Translate: 340 }[groupOf(m.id)] ?? 30); go.append(hd, el("b", null, shortName(m.id)), el("span", "tx", m.exists ? sayGroup[groupOf(m.id)] || "" : "The file is missing. Is its drive connected?")); const ft = el("span", "ft"); ft.append(el("span", null, `${gb(m.size)}${m.shared.length ? ", shared file" : ""}`)); if (m.id === def) ft.append(el("i", null, "Default")); if (on && on.status === "loaded") ft.append(el("i", "ok", "Loaded")); go.append(ft); go.disabled = !ok; go.setAttribute("aria-label", "Chat with " + shortName(m.id)); go.onclick = () => chatWith(m.id);
+    const on = models.find(x => x.id === m.id), ok = m.exists && on, d = el("article", "tile" + (ok ? "" : " off")), go = el("button", "main2"), hd = el("span", "kind", groupOf(m.id)); hd.style.setProperty("--h", HUE[groupOf(m.id)] ?? 30); go.append(hd, el("b", null, shortName(m.id)), el("span", "tx", m.exists ? sayGroup[groupOf(m.id)] || "" : "The file is missing. Is its drive connected?")); const ft = el("span", "ft"); ft.append(el("span", null, `${gb(m.size)}${m.shared.length ? ", shared file" : ""}`)); if (m.id === def) ft.append(el("i", null, "Default")); if (on && on.status === "loaded") ft.append(el("i", "ok", "Loaded")); go.append(ft); go.disabled = !ok; go.setAttribute("aria-label", "Chat with " + shortName(m.id)); go.onclick = () => chatWith(m.id);
     d.append(go, moreButton(() => [ok && ["Chat with it", () => chatWith(m.id)], [m.id === def ? "Stop using it for new chats" : "Use it for new chats", () => { SS("lai.defaultModel", m.id === def ? "" : m.id); draw(); }], ["Compare it with another", () => { cmp.a = m.id; cmp.b = ""; cmp.set = cmp.res = null; goModels("compare"); }], ["Copy the file's location", () => navigator.clipboard.writeText(m.path)], ["Remove…", () => removeDialog(m), "danger"]], "More for " + shortName(m.id))); grid.appendChild(d);
   }
   const more = el("div"); body.appendChild(more); foundFiles(more, err, redo); const f = el("header", "mg"); f.append(el("h3", null, "Folders"), el("span", "quiet", "Where models are kept and loaded from")); const fb = el("div", "conn"); fb.appendChild(f); body.appendChild(fb); folderRows(fb, c, err, redo);
@@ -901,12 +905,12 @@ function installDialog(repo, file) {
   dialog("Install a model", (d, close, attempt, err) => {
     const box = el("div"), act = el("div", "actions"); box.append(el("p", "quiet", "Looking it up on Hugging Face…"), waitBar()); act.append(mbtn("Cancel", "", close)); d.append(box, err, act);
     attempt(async () => {
-      let p; try { p = await P("models/plan", { repo, file }); } catch (e) { box.replaceChildren(); throw e; } if (!(d.isConnected && d.parentNode.classList.contains("open"))) return; box.replaceChildren(); const fits = p.files.filter(f => f.fits), info = el("p", "quiet"); if (!fits.length) throw new Error("Every version of this model is too big for this laptop's memory.");
+      let p; try { p = await P("models/plan", { repo, file }); } catch (e) { box.replaceChildren(); throw e; } if (!(d.isConnected && d.parentNode.classList.contains("open"))) return; box.replaceChildren(); const fits = p.files.filter(f => f.fits), info = el("p", "quiet"); if (!fits.length) throw new Error("Every version of this model is too big for this computer's memory.");
       const name = labelled(box, "Name", inp("text", p.title)); name.maxLength = 60; const g2 = el("div", "two"), c1 = el("div"), c2 = el("div"); let f = fits.find(x => x.file === p.pick) || fits[0], grp = p.group;
       c1.append(el("label", null, "Version"), picker(fits.map(x => ({ value: x.file, label: `${x.quant || "File"}, ${gb(x.size)}`, hint: `${x.speed} tok/s` })), f.file, v => { f = fits.find(x => x.file === v); paint(); })); c2.append(el("label", null, "Group in the model menu"), picker(p.groups.map(x => ({ value: x, label: x })), grp, v => { grp = v; paint(); })); g2.append(c1, c2); box.append(g2);
       const facts = el("dl", "facts"), go = mbtn("Install", "primary", attempt(async () => { await P("models/install", { repo: p.repo, file: f.file, title: name.value, group: grp }); close(); closeSettings(); goModels(cmp.tab === "get" ? "get" : "mine"); pollInst(); }));
       const paint = () => {
-        const extra = p.mmproj && grp === "Vision" ? p.mmproj.size : 0, size = f.size + extra, room = p.free - size - p.keep_free, rows = [["Download", gb(size) + (extra ? `, including ${gb(extra)} for reading images` : "")], ["On this laptop", `${f.grade}: about ${f.speed} tokens a second, ${Math.round(100 * f.gpu_share)}% on the graphics card`], ["Saved in", p.dir], ["Free space after", `${gb(Math.max(0, p.free - size))} of ${gb(p.free)}`], ["Licence", p.licence || "not stated"]];
+        const extra = p.mmproj && grp === "Vision" ? p.mmproj.size : 0, size = f.size + extra, room = p.free - size - p.keep_free, rows = [["Download", gb(size) + (extra ? `, including ${gb(extra)} for reading images` : "")], ["On this computer", `${f.grade}: about ${f.speed} tokens a second, ${Math.round(100 * f.gpu_share)}% on the graphics card`], ["Saved in", p.dir], ["Free space after", `${gb(Math.max(0, p.free - size))} of ${gb(p.free)}`], ["Licence", p.licence || "not stated"]];
         facts.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", null, k), el("dd", null, v)])); const bad = !p.supported ? `Your llama.cpp doesn't support this kind of model yet (${p.arch}). It needs an update first.` : !p.dir_ok ? `The folder ${p.dir} isn't there. Is its drive connected?` : room < 0 ? `There isn't enough space. ${gb(p.keep_free)} is always kept free.` : ""; info.textContent = bad || "The file is checked after the download, and the model is tried once before it's added to your menu."; info.className = bad ? "ws-err" : "quiet"; go.disabled = !!bad; };
       paint(); box.append(facts, link("Change the folder", () => folderDialog("Save new models in", p.dir, "Use this folder", async (x) => { await P("models/config_save", { install_dir: x }); close(); installDialog(repo, f.file); })), info); act.append(go);
     })();
@@ -933,19 +937,36 @@ const nameOf = (m) => m.name.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim(),
 const verdict = (m) => ({ Fast: ["Fast", "Runs on your graphics card"], Good: ["Good", "Shared between graphics card and memory"], Slow: ["Slow", "Mostly in memory"] }[m.grade] || [m.grade, ""]);
 async function drawModels(h, body) {
   if (!suggested) suggested = await P("models/suggest"); const s = suggested, hw = s.hardware, err = errBox(), act = doer(err), redo = () => { if (page === "compare" && cmp.tab === "get" && !typing() && !document.querySelector(".ws-dlg.open")) draw(); };
-  subtitle(h, `Up to ${Math.round(hw.max_model / 1e9)} GB runs on this laptop, ${gb(Math.max(0, hw.vram - 1.45e9))} or less runs fast`); body.append(err, jobsBox(redo)); pollInst();
+  subtitle(h, `Up to ${Math.round(hw.max_model / 1e9)} GB runs on this computer, ${gb(Math.max(0, hw.vram - 1.45e9))} or less runs fast`); body.append(err, jobsBox(redo)); pollInst();
   const f = el("form", "say"), u = inp("text", cmp.use || "", "What do you need it for? Or paste a Hugging Face link"), go = el("button", "sbtn", cmp.asking ? "Choosing…" : "Suggest"); u.setAttribute("aria-label", "What you need a model for, or a Hugging Face link"); go.disabled = cmp.asking; const lit = () => { go.classList.toggle("primary", !!u.value.trim()); if (!cmp.asking) go.textContent = HF_LINK.test(u.value.trim()) ? "Install" : "Suggest"; }; lit(); u.oninput = () => { cmp.use = u.value; lit(); }; f.append(u, go);
-  f.onsubmit = async (e) => { e.preventDefault(); const v = u.value.trim(); if (!v) return u.focus(); if (HF_LINK.test(v)) return installDialog(v); cmp.asking = true; draw(); let bad = ""; try { suggested = await P("models/advise", { use: v }); } catch (x) { bad = /refused|urlopen/i.test(x.message) ? "The models aren't running. Start them with: llm start" : x.message; } cmp.asking = false; if (page === "compare") { await draw(); if (bad) { const b = $("ws").querySelector(".ws-err"); if (b) b.textContent = bad; } } }; body.appendChild(f);
+  f.onsubmit = async (e) => { e.preventDefault(); const v = u.value.trim(); if (!v) return u.focus(); if (HF_LINK.test(v)) return installDialog(v); cmp.asking = true; draw(); let bad = ""; try { suggested = await P("models/advise", { use: v }); } catch (x) { bad = /refused|urlopen/i.test(x.message) ? "The models aren't running. Close Locally AI and open it again" : x.message; } cmp.asking = false; if (page === "compare") { await draw(); if (bad) { const b = $("ws").querySelector(".ws-err"); if (b) b.textContent = bad; } } }; body.appendChild(f);
   const button = (m) => { const j = inst.jobs.find(x => x.repo === m.id && x.status !== "done"); if (m.installed) return el("span", "quiet", "Installed"); if (j) return el("span", "quiet", j.status === "failed" ? "Failed, see above" : j.status === "paused" ? "Paused" : "Installing"); const b = btn("Install", "", () => installDialog(m.id, m.file)); b.setAttribute("aria-label", "Install " + nameOf(m)); if (!m.supported) { b.disabled = true; b.title = "Needs a newer llama.cpp"; } return b; };
   if (cmp.asking) { const w = el("div", "asking"); w.append(el("p", "quiet", "Your model is comparing them. This takes up to a minute."), waitBar()); body.append(w); }
   else if (s.picks) { const x = el("header", "mg"); x.append(el("h3", null, "Suggested for you"), el("span", "quiet", s.picks.use)); const p = el("div", "picks"); for (const y of s.picks.picks) { const m = s.models.find(z => z.id === y.id); if (!m) continue; const d = el("div", "pick"), b = el("div", "b"); b.append(button(m), el("span", "quiet", `${verdict(m)[0]}, ${gb(m.size)}`)); d.append(ext(m.url, nameOf(m)), el("p", null, y.why), b); p.appendChild(d); } if (p.children.length) body.append(x, p); }
   const names = { all: "All", chat: "Chat", code: "Code", reasoning: "Reasoning", vision: "Reads images" }, kinds = Object.keys(names).filter(k => k === "all" || s.models.some(m => m.kind === k)); if (!kinds.includes(cmp.kind)) cmp.kind = "all"; const list = s.models.filter(x => cmp.kind === "all" || x.kind === cmp.kind), show = cmp.more ? list : list.slice(0, 10);
-  const x = el("header", "mg"); x.append(el("h3", null, "Popular and fits this laptop")); const bar = el("div", "sub-tabs"); bar.append(seg2("tabs", kinds.map(k => [k, names[k]]), cmp.kind, v => { cmp.kind = v; cmp.more = false; draw(); }, "Type")); body.append(x, bar);
+  const x = el("header", "mg"); x.append(el("h3", null, "Popular and fits this computer")); const bar = el("div", "sub-tabs"); bar.append(seg2("tabs", kinds.map(k => [k, names[k]]), cmp.kind, v => { cmp.kind = v; cmp.more = false; draw(); }, "Type")); body.append(x, bar);
   for (const m of show) { const r = el("div", "mrow get"), n = el("div"), v = el("div", "vd"), [w, why] = verdict(m); n.append(ext(m.url, nameOf(m)), el("small", m.supported ? null : "bad", m.supported ? `${names[m.kind] || "Chat"}, by ${m.by}` : "Needs a newer llama.cpp")); const t = el("span", "g " + m.grade.toLowerCase(), w); v.append(t); v.title = `${why}. About ${m.speed} tokens a second, estimated.`; r.append(n, v, el("div", "sz", gb(m.size)), button(m)); body.appendChild(r); }
   if (show.length < list.length) { const b = btn(`Show all ${list.length}`, "", () => { cmp.more = true; draw(); }); b.classList.add("all"); body.appendChild(b); }
   const foot = el("p", "quiet foot", `From Hugging Face, checked ${ago(s.at)}. `); foot.append(link("Check again", act(async () => { suggested = await P("models/suggest", { refresh: true }); }))); body.appendChild(foot);
 }
 
+/* Under a new chat: the day, what's due, and what's new since last time */
+let homeNo = 0;
+window.wsHome = async (box) => {
+  const mine = ++homeNo, t0 = new Date(), today = ymd(t0), now = `${today}T${hm(t0)}`, err = errBox(), act = (fn) => async () => { try { await fn(); badges(); wsHome(box); } catch (e) { err.textContent = e.message; } };
+  let r; try { r = await Promise.all([P("events/range", { from: today, to: ymd(plus(t0, 1)) }), P("todos/list"), P("runs/recent"), P("radar/get")]); } catch { return box.replaceChildren(); } if (mine !== homeNo) return;
+  const [{ events }, { todos }, { runs }, radar] = r, parts = [], dayBox = el("div", "hday"), up = events.filter(e => e.all_day ? e.end > today : e.end > now).slice(0, 4), due = todos.filter(x => !x.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9")).slice(0, 4);
+  if (up.length) { const s = section("Next up", link("Calendar", () => open("calendar"))); up.forEach(e => s.append(agendaRow(e, day(e.start) > t0 ? "Tomorrow, " : ""))); dayBox.append(s); }
+  if (due.length) { const s = section("To do", link("All", () => open("calendar"))); due.forEach(x => s.append(todoRow(x, act))); s.append(err); dayBox.append(s); }
+  if (dayBox.children.length) parts.push(dayBox);
+  const fresh = []; for (const x of runs.filter(x => !x.seen && x.status === "done").slice(0, 2)) { const b = el("button", "ncard"); b.append(el("span", "src", "Scheduled task"), el("b", null, x.name), el("p", null, x.summary)); b.onclick = () => { openRun = x.id; open("tasks"); }; fresh.push(b); }
+  for (const i of radar.items.filter(i => i.pick && !(i.vote < 0)).slice(0, 4 - fresh.length)) { const a = ext(i.url, ""), from = (radar.sources || {})[i.kind] || i.source || ""; a.className = "ncard"; a.append(el("span", "src", from + (i.num ? `, ${i.num.toLocaleString("en-IN")} ${i.unit}` : "")), el("b", null, i.title), el("p", null, i.why)); fresh.push(a); }
+  if (fresh.length) { const s = section("New for you", link("Overview", () => open("overview"))); const g = el("div", "ncards"); g.append(...fresh); s.append(g); parts.push(s); }
+  box.replaceChildren(...parts);
+};
+/* For the finder in shell.js */
+window.wsGo = { pages: PAGES, open, notes: async (q) => (await P("notes/list", { q })).notes, note: (id) => { flushNote(); note = { id }; noteTag = noteQ = ""; open("notes"); }, newNote: () => { flushNote(); note = { title: "", body: "", pinned: 0, tags: [] }; open("notes"); }, newEvent: () => { open("calendar"); eventDialog(null, ymd(new Date())); }, newTask: () => { open("tasks"); taskDialog(); }, models: goModels, chat: chatWith, dialog };
+if (document.body.classList.contains("empty")) wsHome($("home"));
 badges(); setInterval(badges, 30000); pollInst(); conns().then(c => { mainAccount = c.mail && c.mail[0] ? c.mail[0].address : ""; }).catch(() => {});
 /* ---------- apps and skills ---------- */
 const mk = { tab: "apps", q: "", pub: null, sq: "", found: null, repo: "", filter: "", view: "popular", shown: 30, pq: "", pcat: "", plug: "", have: "" };
@@ -960,13 +981,13 @@ async function getLogos() {
 }
 const markOf = (name, big, logo) => { const m = el("span", "mark" + (big ? " big" : ""), (name.replace(/^[^\p{L}\p{N}]+/u, "")[0] || "?").toUpperCase()); let h = 0; for (const c of name) h = (h * 33 + c.codePointAt(0)) % 360; m.style.setProperty("--h", h); m.setAttribute("aria-hidden", "true"); if (logo) { const g = el("img"); g.alt = ""; g.className = logo[0] === "d" ? "fav" : ""; g.onload = () => m.classList.add("pic"); g.onerror = () => g.remove(); m.append(g); wantLogo(logo, g); } return m; };
 const goMarket = (tab, more = {}) => { Object.assign(mk, { tab, repo: "", plug: "" }, more); open("market"); };
-window.wsMarket = (tab) => goMarket(tab);
+window.wsMarket = (tab) => goMarket(tab); window.wsToast = toast;
 for (const id of ["dlgSave", "dlgDelete"]) $(id).addEventListener("click", () => { if (page === "market" && mk.tab === "added") draw(); });
 const tokens = (sv) => sv.tools.filter(t => t.on !== false).reduce((n, t) => n + (t.cost || 0), 0);
 async function drawMarket(h, body) {
   const at = () => mk.tab + mk.repo + mk.plug, v = at(), box = body.parentNode, cur = $("ws").firstElementChild; box.dataset.v = v;
   if (cur && cur.dataset.p === "market" && (cur.dataset.v || "") !== v) setTimeout(() => { const b = cur.isConnected && page === "market" && at() === v && cur.querySelector(".ws-body"); if (b) { b.replaceChildren(waitBar()); b.scrollTop = 0; } }, 150);   // a new view that has to be fetched
-  const [servers, col] = await Promise.all([loadMcp(), P("market/collections").catch(() => null), loadLaptopSkills()]); if (!col) throw new Error("The tools helper is still the old version. Run: llm restart");
+  const [servers, col] = await Promise.all([loadMcp(), P("market/collections").catch(() => null), loadLaptopSkills()]); if (!col) throw new Error("The tools helper is still the old version. Close Locally AI and open it again");
   h.append(seg2("segs", [["apps", "Apps"], ["skills", "Skills"], ["plugins", "Plugins"], ["added", "Added", servers.length + laptopSkills.length + customSkills().length || null]], mk.tab, (v) => { mk.tab = v; mk.repo = mk.plug = ""; draw(); }, "Show"));
   await (mk.tab === "added" ? drawAdded(body, servers, col) : mk.tab === "plugins" ? (mk.plug ? drawPlugin(h, body) : drawPlugins(body)) : mk.tab === "skills" ? (mk.repo ? drawCollection(h, body) : drawSkills(body, col)) : drawApps(body));
 }
@@ -990,7 +1011,9 @@ async function drawApps(body) {
     else { const m = el("div", "more-row"); m.append(el("span", "quiet", hit.length ? "Looking for something else?" : `Nothing recommended matches “${mk.q}”.`), btn("Search the public registry", hit.length ? "" : "primary", go)); list.append(m); }
   };
   const go = async () => { const q = mk.q = f.box.value.trim(); if (q.length < 2) return; f.busy(true); err.textContent = ""; try { const r = await P("market/apps", { q, public: true }); mk.pub = { q, apps: r.public, note: r.note }; } catch (e) { err.textContent = e.message; } f.busy(false); if (mk.q === q) paint(); };
-  const f = bigSearch(mk.q, "Notion, files, weather, databases…", "Search apps", (v) => { mk.q = v.trim(); paint(); }, go), hero = el("div", "seekbox"); hero.append(el("h3", "ask", "What should your AI be able to use?"), f, el("p", "quiet center", "Apps connect your AI to services and files. They're also called MCP servers."), err); body.append(hero, list); paint();
+  const f = bigSearch(mk.q, "Notion, files, weather, databases…", "Search apps", (v) => { mk.q = v.trim(); paint(); }, go), hero = el("div", "seekbox"); hero.append(el("h3", "ask", "What should your AI be able to use?"), f, el("p", "quiet center", "Apps connect your AI to services and files. They're also called MCP servers."), err); const shop = el("div", "shop"), nav = el("nav", "aisles"), right = el("div"); nav.setAttribute("aria-label", "Kinds of apps"); right.append(hero, list); shop.append(nav, right); body.append(shop); paint();
+  const mark = () => { const top = body.getBoundingClientRect().top + 90, l = [...list.querySelectorAll(".shelf")]; let at = l.findLastIndex(s => s.getBoundingClientRect().top < top); if (body.scrollTop + body.clientHeight >= body.scrollHeight - 4) at = l.length - 1; [...nav.children].forEach((b, i) => i === Math.max(0, at) ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")); };
+  res.cats.forEach((c, i) => { const b = el("button", null, c); b.onclick = () => { if (f.box.value) { f.box.value = mk.q = ""; paint(); } const s = list.children[i]; body.scrollTop += s.getBoundingClientRect().top - body.getBoundingClientRect().top - 16; }; nav.append(b); }); body.addEventListener("scroll", mark, { passive: true }); setTimeout(mark);
 }
 async function drawSkills(body, col) {
   const list = el("div"), err = errBox(), known = (l) => l.map(c => shelfRow(c.name, "", c.about, false, () => { mk.repo = c.repo; mk.filter = ""; draw(); }, ghLogo(c.repo)));
@@ -1037,7 +1060,7 @@ function appDialog(id) {
     const top = el("div", "gtop"), t = el("div"), by = el("div", "quiet"); by.append(`By ${a.by}. `); if (a.site) by.append(ext(a.site, "Website")); t.append(el("h3", null, a.name), by); top.append(markOf(a.name, true, a.logo), t); d.replaceChildren(top, el("p", "lead2", a.about));
     if (!a.official) d.append(alertBox("This comes from the public registry, where anyone can publish. Nobody has checked it.")); a.warn.forEach(x => d.append(alertBox(x))); if (a.care) d.append(alertBox(a.care));
     const facts = el("dl", "facts"), local = a.kind !== "remote", folder = a.fields.some(f => f.type === "folder"), put = (k, v) => facts.append(el("dt", null, k), el("dd", null, v));
-    put("Where it runs", local ? "On this laptop, closed off from the rest of it" : `Online, at ${a.host}`); put("What it sees", local ? (folder ? "Only the folder you choose" : "None of your files") + (a.offline ? ", and it can't go online" : ". It can go online") : "What your model sends it when it uses a tool" + (a.auth === "oauth" ? ", and what you allow when you sign in" : "")); put("Before it acts", "It asks you each time, unless you change that"); if (a.version) put("Version", a.version + (a.downloads != null ? `, ${a.downloads.toLocaleString("en-IN")} downloads last week` : "")); d.append(facts);
+    put("Where it runs", local ? "On this computer, closed off from the rest of it" : `Online, at ${a.host}`); put("What it sees", local ? (folder ? "Only the folder you choose" : "None of your files") + (a.offline ? ", and it can't go online" : ". It can go online") : "What your model sends it when it uses a tool" + (a.auth === "oauth" ? ", and what you allow when you sign in" : "")); put("Before it acts", "It asks you each time, unless you change that"); if (a.version) put("Version", a.version + (a.downloads != null ? `, ${a.downloads.toLocaleString("en-IN")} downloads last week` : "")); d.append(facts);
     if (a.have) { act.append(mbtn("Close", "", close), mbtn("Manage", "primary", () => { close(); goMarket("added"); })); return d.append(el("p", "quiet", "You already have this app."), act); }
     if (a.blocked) { act.append(mbtn("Close", "", close)); return d.append(alertBox(a.blocked, true), act); }
     const got = {}, form = el("div", "fields"); for (const f of a.fields) {
@@ -1098,7 +1121,7 @@ async function drawPlugin(h, body) {
   body.append(top, err, el("p", "lead2 plead", p.about));
   if (p.apps.length) body.append(shelf("Its apps", "Connect the ones you use", p.apps.map(a => shelfRow(a.name, "", a.key && !a.id ? "Needs a key from the service" : new URL(a.url).hostname, a.have, () => a.id ? appDialog(a.id) : ownDialog(a.name, a.url), a.logo, "Connect"))));
   if (p.skills.length) body.append(shelf("Its skills", "Open one to read what your model would follow", p.skills.map(s => shelfRow(s.name, s.cmd ? "Command" : "", s.about, s.have, () => skillDialog(s), p.logo))));
-  const not = [p.local.length && `the app${p.local.length === 1 ? "" : "s"} it would install on this laptop (${p.local.join(", ")})`, p.code && "its background scripts and helper agents"].filter(Boolean); if (not.length) body.append(el("p", "quiet notpart", `${p.apps.length || p.skills.length ? "Left out here: " : "This plugin only works in Claude Code. It's made of "}${not.join(" and ")}.`)); else if (!p.apps.length && !p.skills.length) body.append(el("p", "quiet notpart", "This plugin has nothing that can be used here. It's made for Claude Code."));
+  const not = [p.local.length && `the app${p.local.length === 1 ? "" : "s"} it would install on this computer (${p.local.join(", ")})`, p.code && "its background scripts and helper agents"].filter(Boolean); if (not.length) body.append(el("p", "quiet notpart", `${p.apps.length || p.skills.length ? "Left out here: " : "This plugin only works in Claude Code. It's made of "}${not.join(" and ")}.`)); else if (!p.apps.length && !p.skills.length) body.append(el("p", "quiet notpart", "This plugin has nothing that can be used here. It's made for Claude Code."));
 }
 /* ---- add custom ---- */
 function customDialog() {
@@ -1113,7 +1136,7 @@ async function drawAdded(body, servers, col) {
   const err = errBox(), act = doer(err), upd = (sv, patch) => act(async () => { await post("/mcp/update", { id: sv.id, ...patch }); }); body.append(err);
   const s = section("Apps", btn("Add custom", "primary", customDialog)); s.className = "added"; if (!servers.length) { const q = el("p", "quiet", "No apps connected yet. "); q.append(link("Browse apps", () => goMarket("apps"))); s.append(q); }
   for (const sv of servers) {
-    const r = el("article", "own"), t = el("div", "tx"), n = sv.tools.filter(x => x.on !== false).length, bad = sv.enabled && !sv.running, state = !sv.enabled ? "Off" : sv.running ? `${n} of ${sv.tools.length} tools on, using about ${Math.max(1, Math.round(tokens(sv) / 81.92))}% of the room in a chat` : sv.error || "Not running", where = sv.sandboxed ? (sv.folders.length ? `Can use ${sv.folders.join(", ")}` : "Runs on this laptop, closed off") : sv.online ? "Online service" : "Your own command, with full access to your files";
+    const r = el("article", "own"), t = el("div", "tx"), n = sv.tools.filter(x => x.on !== false).length, bad = sv.enabled && !sv.running, state = !sv.enabled ? "Off" : sv.running ? `${n} of ${sv.tools.length} tools on, using about ${Math.max(1, Math.round(tokens(sv) / 81.92))}% of the room in a chat` : sv.error || "Not running", where = sv.sandboxed ? (sv.folders.length ? `Can use ${sv.folders.join(", ")}` : "Runs on this computer, closed off") : sv.online ? "Online service" : "Your own command, with full access to your files";
     t.append(el("b", null, sv.name), el("span", bad ? "bad" : "ab", state), el("small", null, where)); const ask = check("Ask first", !sv.trust); ask.title = "Ask you before each use"; ask.box.onchange = () => sv.trust || ask.box.checked ? upd(sv, { trust: !ask.box.checked })() : trustDialog(sv, () => upd(sv, { trust: true })(), () => { ask.box.checked = true; });
     r.append(markOf(sv.name, false, sv.logo), t, ...[bad && (sv.app ? btn("Connect again", "primary", () => reconnect(sv)) : btn("Try again", "", upd(sv, { enabled: true }))), sv.running && btn("Tools", "", () => toolsDialog(sv)), ask, tgl(sv.enabled, (v) => upd(sv, { enabled: v })(), `${sv.name} on`), moreButton(() => [["Remove", () => removeApp(sv), "danger"]], `More for ${sv.name}`)].filter(Boolean)); s.append(r);
   }
@@ -1133,7 +1156,7 @@ async function drawAdded(body, servers, col) {
 }
 const reconnect = (sv) => { appDialogAgain(sv); };
 function appDialogAgain(sv) { dialog(`Connect ${sv.name} again`, (d, close, attempt, err) => { const act = el("div", "actions"); act.append(mbtn("Cancel", "", close), mbtn("Remove and connect again", "primary", attempt(async () => { await P("market/remove", { id: sv.id }); await loadMcp(); close(); if (page === "market") draw(); appDialog(sv.app); }))); d.append(el("p", "quiet", "This clears the old sign-in or setup, then starts fresh. Nothing in the app itself is deleted."), err, act); }); }
-function removeApp(sv) { dialog(`Remove ${sv.name}?`, (d, close, attempt, err) => { const act = el("div", "actions"); act.append(mbtn("Cancel", "", close), mbtn("Remove", "danger", attempt(async () => { await P("market/remove", { id: sv.id }); await loadMcp(); close(); if (page === "market") draw(); }))); d.append(el("p", "quiet", sv.online ? "Its sign-in or key is deleted from this laptop. Your account there stays as it is." : "The app and anything it saved for itself are deleted. Your own folders aren't touched."), err, act); }); }
+function removeApp(sv) { dialog(`Remove ${sv.name}?`, (d, close, attempt, err) => { const act = el("div", "actions"); act.append(mbtn("Cancel", "", close), mbtn("Remove", "danger", attempt(async () => { await P("market/remove", { id: sv.id }); await loadMcp(); close(); if (page === "market") draw(); }))); d.append(el("p", "quiet", sv.online ? "Its sign-in or key is deleted from this computer. Your account there stays as it is." : "The app and anything it saved for itself are deleted. Your own folders aren't touched."), err, act); }); }
 function trustDialog(sv, yes, no) { let ok = false; dialog(`Let ${sv.name} act without asking?`, (d, close) => { const act = el("div", "actions"); new MutationObserver(() => { if (!d.parentNode.classList.contains("open") && !ok) no(); }).observe(d.parentNode, { attributes: true }); act.append(mbtn("Keep asking", "", close), mbtn("Stop asking", "primary", () => { ok = true; close(); yes(); })); d.append(el("p", "quiet", "Your model could then change or send things in this app by mistake, or because a web page or email tricked it. Keep asking unless it only looks things up."), act); }); }
 
 { const p = sessionStorage.getItem("lai.ws"); if (p && PAGES[p]) open(p); }

@@ -1,0 +1,150 @@
+{
+ "speech": [
+  {
+   "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+   "to": "tts-kokoro/kokoro-v1.0.onnx",
+   "size": 325505369,
+   "sha256": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+  },
+  {
+   "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+   "to": "tts-kokoro/voices-v1.0.bin",
+   "size": 28214398,
+   "sha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+  }
+ ],
+ "voices": [
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/bn/bn_BD/google/medium/bn_BD-google-medium.onnx",
+   "to": "tts-piper/bn_BD-google-medium.onnx",
+   "size": 76782515,
+   "sha256": "825dd8c2315957e0287a14b9744eca1852a688bc369ae33cf8d005b28d9e4ab1"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/gu/gu_IN/google/medium/gu_IN-google-medium.onnx",
+   "to": "tts-piper/gu_IN-google-medium.onnx",
+   "size": 76821427,
+   "sha256": "3286099de6e8850145f4a0fc8e4b294b7f3120af77e756e4fa71b4329bbb04d7"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx",
+   "to": "tts-piper/hi_IN-priyamvada-medium.onnx",
+   "size": 63516050,
+   "sha256": "aa63bcf2cd493b55a450f280e23cf77f03afc9af7015e6e5acd43b652f166c88"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx",
+   "to": "tts-piper/hi_IN-rohan-medium.onnx",
+   "size": 63221984,
+   "sha256": "e82106e40596a508ee0fabea75cdcd0386cb2a7df87a26e81aef9b08d79eb592"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/kn/kn_IN/google/medium/kn_IN-google-medium.onnx",
+   "to": "tts-piper/kn_IN-google-medium.onnx",
+   "size": 76841907,
+   "sha256": "f64afb21c0545537f03606f86ea9870235184da53947b4f7c3d4286fb5a9a7b3"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ml/ml_IN/meera/medium/ml_IN-meera-medium.onnx",
+   "to": "tts-piper/ml_IN-meera-medium.onnx",
+   "size": 63221984,
+   "sha256": "2e2687c43d0259d6586787c60707de4fd2e4bacb0006c6e1cc0eca35b69a7e9f"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/mr/mr_IN/google/medium/mr_IN-google-medium.onnx",
+   "to": "tts-piper/mr_IN-google-medium.onnx",
+   "size": 76768179,
+   "sha256": "c6a6e32a2e0791e0651a2df6758c46d06f1edf7c7041a0c2671657836343ccf0"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ne/ne_NP/google/medium/ne_NP-google-medium.onnx",
+   "to": "tts-piper/ne_NP-google-medium.onnx",
+   "size": 76786611,
+   "sha256": "4c917f2346a79d2f8d66eac1ecf5e7ca88777036e5930564d514c1e01f1e833c"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ta/ta_IN/google/medium/ta_IN-google-medium.onnx",
+   "to": "tts-piper/ta_IN-google-medium.onnx",
+   "size": 76831667,
+   "sha256": "1a2c7e0e2aa79dc5992dd4c09a49e780d6604faa71b9e2219d0ea863c760f523"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/te/te_IN/padmavathi/medium/te_IN-padmavathi-medium.onnx",
+   "to": "tts-piper/te_IN-padmavathi-medium.onnx",
+   "size": 63516050,
+   "sha256": "414aa5960d91ceb6e45bbdf8c27fdc71af09f205130d7be4e99470f3c2cfa57d"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx",
+   "to": "tts-piper/ur_PK-fasih-medium.onnx",
+   "size": 64832023,
+   "sha256": "dd90575d8729222b1a90b3fc7137118588f7e3c89c41e4b88dfc8e4194313522"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/bn/bn_BD/google/medium/bn_BD-google-medium.onnx.json",
+   "to": "tts-piper/bn_BD-google-medium.onnx.json",
+   "size": 6556,
+   "sha256": "d33f871f293f8351498884ee61b23eba39daf92e760e997d7532d819258788fb"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/gu/gu_IN/google/medium/gu_IN-google-medium.onnx.json",
+   "to": "tts-piper/gu_IN-google-medium.onnx.json",
+   "size": 7060,
+   "sha256": "056138f67848530afde5aa781c5a8df655574a1d86710b380cfe62f81ebd3de2"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/hi/hi_IN/priyamvada/medium/hi_IN-priyamvada-medium.onnx.json",
+   "to": "tts-piper/hi_IN-priyamvada-medium.onnx.json",
+   "size": 4973,
+   "sha256": "5efc0ccf7529f3528996d46e0fac1f969f681d44a8e55bfa6236ff8841b5d52d"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/hi/hi_IN/rohan/medium/hi_IN-rohan-medium.onnx.json",
+   "to": "tts-piper/hi_IN-rohan-medium.onnx.json",
+   "size": 6357,
+   "sha256": "1432f8a0649ffdd1ef43a78f2289028a5e2a9eecb9e4d3cb0071da26badc90ec"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/kn/kn_IN/google/medium/kn_IN-google-medium.onnx.json",
+   "to": "tts-piper/kn_IN-google-medium.onnx.json",
+   "size": 7148,
+   "sha256": "f9f94a32811703e658f19fa0d7cfa3a11301be6d145922fcecc0427b38bfc7b4"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ml/ml_IN/meera/medium/ml_IN-meera-medium.onnx.json",
+   "to": "tts-piper/ml_IN-meera-medium.onnx.json",
+   "size": 6218,
+   "sha256": "8afdf194bf8867fe0e83801663611df083404abfbbc0fceffce2b6abb305603d"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/mr/mr_IN/google/medium/mr_IN-google-medium.onnx.json",
+   "to": "tts-piper/mr_IN-google-medium.onnx.json",
+   "size": 6467,
+   "sha256": "69f67397abae6715d0f44366437817d7cbf8b3d72fe293be07d712f5979b05cc"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ne/ne_NP/google/medium/ne_NP-google-medium.onnx.json",
+   "to": "tts-piper/ne_NP-google-medium.onnx.json",
+   "size": 6447,
+   "sha256": "c4cb91feaa283cb56527ae47b4737eadc518e8d5c6e310d6eb6addb711ffe355"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ta/ta_IN/google/medium/ta_IN-google-medium.onnx.json",
+   "to": "tts-piper/ta_IN-google-medium.onnx.json",
+   "size": 7036,
+   "sha256": "f6eea46edf7d9b055b4630baa0f6b1ad86c09d858a981815780c61f906404846"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/te/te_IN/padmavathi/medium/te_IN-padmavathi-medium.onnx.json",
+   "to": "tts-piper/te_IN-padmavathi-medium.onnx.json",
+   "size": 4974,
+   "sha256": "6c86e4ee99d379815f78a75f23cdad62ccf50370062dd915c233d6e22de7109f"
+  },
+  {
+   "url": "https://huggingface.co/rhasspy/piper-voices/resolve/b35e8d70c72a6e090b48d2886a80bce91d8a9593/ur/ur_PK/fasih/medium/ur_PK-fasih-medium.onnx.json",
+   "to": "tts-piper/ur_PK-fasih-medium.onnx.json",
+   "size": 3237,
+   "sha256": "05709bd87f1b619e4d359a7d731246d09686dc11c3adce23b09ea9faa4fd4a62"
+  }
+ ]
+}

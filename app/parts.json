@@ -1,0 +1,116 @@
+[
+ {
+  "id": "python",
+  "name": "Python 3.12",
+  "about": "Runs the app's helper: notes, mail, web pages, downloads. A private copy that doesn't touch your system.",
+  "needed": true,
+  "licence": "PSF",
+  "from": "github.com/astral-sh",
+  "files": [
+   {
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.12.16%2B20261215-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+    "sha256": "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad",
+    "size": 31010528,
+    "to": "engines/python",
+    "unpack": "tar",
+    "strip": 1,
+    "unpacked": 101000000,
+    "why": "The language the helper is written in"
+   }
+  ],
+  "check": "engines/python/bin/python3.12"
+ },
+ {
+  "id": "llama",
+  "name": "llama.cpp",
+  "about": "The engine that runs the AI models, on your graphics card or processor.",
+  "needed": true,
+  "licence": "MIT",
+  "from": "github.com/ggml-org",
+  "files": [
+   {
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13793/llama-b13793-bin-ubuntu-vulkan-x64.tar.gz",
+    "sha256": "e6694aa8a60d19d29cb3efc112952f30d38cfb758dd1d55ac5fa32063d414897",
+    "size": 33064259,
+    "to": "engines/llama",
+    "unpack": "tar",
+    "strip": 1,
+    "unpacked": 88000000,
+    "why": "Loads a model and writes the answers"
+   }
+  ],
+  "check": "engines/llama/llama-server"
+ },
+ {
+  "id": "voice",
+  "name": "Voice typing",
+  "about": "Speak instead of typing. Your voice is turned into text on this computer.",
+  "needed": false,
+  "on": true,
+  "licence": "MIT",
+  "from": "github.com/ggml-org, huggingface.co/ggerganov",
+  "files": [
+   {
+    "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-ubuntu-x64.tar.gz",
+    "sha256": "a6199027fe5b4239c84171d2bca4c0ff44ec86a515494d5a39b237b212d429bd",
+    "size": 10413708,
+    "to": "engines/whisper",
+    "unpack": "tar",
+    "strip": 1,
+    "unpacked": 29000000,
+    "why": "The program that listens"
+   },
+   {
+    "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small-q5_1.bin",
+    "sha256": "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+    "size": 190085487,
+    "to": "models/stt-whisper/ggml-small-q5_1.bin",
+    "why": "The model that turns speech into text"
+   }
+  ],
+  "check": "engines/whisper/whisper-server"
+ },
+ {
+  "id": "images",
+  "name": "Picture making",
+  "about": "Makes pictures from a description (Z-Image Turbo). Best with a graphics card; slow without one.",
+  "needed": false,
+  "on": false,
+  "licence": "MIT, Apache 2.0",
+  "from": "github.com/leejet, huggingface.co",
+  "glibc": 2.38,
+  "files": [
+   {
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1352-400a530/sd-master-400a530-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+    "sha256": "62a5d3f3913ec80cda499c2d2bd52e6d2e49eff6aa021dfbb2a5aa2bb8193d61",
+    "size": 40653433,
+    "to": "engines/images",
+    "unpack": "zip",
+    "unpacked": 112000000,
+    "why": "The program that draws"
+   },
+   {
+    "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/z_image_turbo-Q3_K.gguf",
+    "sha256": "4b44bdaa7814f20d7cf144e3939bd93aa32f50660204dd0c2aea5c5376232980",
+    "size": 3143559104,
+    "to": "models/image-zimage/z_image_turbo-Q3_K.gguf",
+    "why": "Makes the picture"
+   },
+   {
+    "url": "https://huggingface.co/Comfy-Org/z_image_turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors",
+    "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38",
+    "size": 335304388,
+    "to": "models/image-zimage/ae.safetensors",
+    "why": "Turns the finished result into an image you can see"
+   },
+   {
+    "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "size": 2497281120,
+    "to": "models/image-zimage/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+    "why": "Reads your description, so the picture matches it"
+   }
+  ],
+  "check": "engines/images/sd-cli"
+ }
+]

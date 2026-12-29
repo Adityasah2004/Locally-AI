@@ -1,0 +1,43 @@
+/* The look of Locally AI in one place. Every colour is a pair: light first, dark second.
+   Cream and graphite come from the mascot and carry the main action. Blue means "selected", "today" or "new", and nothing else. */
+@font-face { font-family: Figtree; src: url(/vendor/figtree/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: block; }
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#e6e8ec, #121317);        /* the frame: page bar and chat list */
+  --panel-bg: light-dark(#fbfbfd, #1a1c21);  /* the page itself */
+  --s1: light-dark(#f0f1f5, #24272e);        /* a card or field on the page */
+  --s2: light-dark(#e5e8ee, #2e323a);        /* the same, pointed at */
+  --pop: light-dark(#ffffff, #2a2d35);       /* menus, dialogs, messages */
+  --bg-2: var(--pop);
+  --fg: light-dark(#1c2030, #ffffff);
+  --text: light-dark(#1a1c22, #eceef3);
+  --text-2: light-dark(#464b58, #b9beca);
+  --text-3: light-dark(#5b606e, #9a9fad);
+  --panel: color-mix(in srgb, var(--fg) 3.5%, transparent);
+  --panel-2: color-mix(in srgb, var(--fg) 7%, transparent);
+  --raise: var(--s1);
+  --sunk: light-dark(#ffffff, #15171b);
+  --line: color-mix(in srgb, var(--fg) 9%, transparent);
+  --line-2: color-mix(in srgb, var(--fg) 17%, transparent);
+  --accent: light-dark(#3f55d8, #93a7ff);
+  --accent-t: light-dark(#3448c5, #a9b8ff);
+  --on-accent: light-dark(#ffffff, #12141c);
+  --pri: light-dark(#23262f, #efe6dc);
+  --pri-h: light-dark(#383d4a, #fff8ef);
+  --on-pri: light-dark(#ffffff, #1a1c21);
+  --cal: light-dark(#7a5bbf, #c3a6f5);
+  --ok: light-dark(#1c7447, #86d1a4);
+  --warn: light-dark(#855600, #efc06a);
+  --danger: light-dark(#b93227, #ff9b91);
+  --scrim: light-dark(rgb(28 32 48 / .38), rgb(6 7 10 / .62));
+  --lift: 0 0 0 1px var(--line), 0 12px 32px light-dark(rgb(28 32 48 / .16), rgb(0 0 0 / .5));
+  --radius: 16px;
+  --sans: Figtree, "Inter", "Cantarell", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --out: cubic-bezier(.23, 1, .32, 1); --io: cubic-bezier(.77, 0, .175, 1);
+  --rail: 88px; --list: 264px; --gap: 8px;
+}
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+::selection { background: color-mix(in srgb, var(--accent) 32%, transparent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-contrast: more) { :root { --text-3: var(--text-2); --line: color-mix(in srgb, var(--fg) 30%, transparent); --line-2: color-mix(in srgb, var(--fg) 50%, transparent); } }

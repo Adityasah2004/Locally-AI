@@ -1,0 +1,14 @@
+{
+ "en": {
+  "text": "Your train leaves at ten past six. Pack the blue folder, and call Meera before you go.",
+  "made": 4.6,
+  "heard": "Your train leaves at 10 past 6. Pack the blue folder and call Mira before you go.",
+  "typed": 5.6
+ },
+ "hi": {
+  "text": "आपकी ट्रेन छह बजकर दस मिनट पर है। नीली फ़ाइल साथ रख लीजिए।",
+  "made": 2.5,
+  "heard": "आपकी ट्रेन श्यहब बजकर दस मिनट पर है, नीली फाँल साथ रखलीजे.",
+  "typed": 5.4
+ }
+}

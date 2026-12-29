@@ -31,6 +31,7 @@ from email.utils import parseaddr
 from zoneinfo import ZoneInfo
 
 import calsync
+import paths
 
 # Some routers stall for 5 seconds when asked for a site's IPv4 and IPv6 addresses together, so ask for IPv4 first and for the rest only if there is none.
 _lookup = socket.getaddrinfo
@@ -48,8 +49,8 @@ def _one_at_a_time(host, port, family=0, *a, **k):
 if _lookup.__name__ != "_one_at_a_time":
     socket.getaddrinfo = _one_at_a_time
 
-DB_FILE = pathlib.Path(os.environ.get("LAI_PLANNER_DB") or pathlib.Path.home() / "AI" / "planner.db")
-LLAMA = "http://127.0.0.1:8080"
+DB_FILE = pathlib.Path(os.environ.get("LAI_PLANNER_DB") or paths.ROOT / "planner.db")
+LLAMA = paths.LLAMA
 DEFAULT_MODEL = "Chat · Qwen3 8B"
 MAX_ICS_BYTES = 5_000_000
 LOW_BATTERY = 30                  # %: on battery below this, scheduled tasks wait for the charger
@@ -510,9 +511,7 @@ def _cal_public(c):
 
 def _cal_sync(c):
     try:
-        if c["kind"] == "google":
-            rows, skipped = calsync.google_events(c), 0
-        elif c["kind"] == "caldav":
+        if c["kind"] == "caldav":
             rows, skipped = calsync.caldav_events(c), 0
         else:
             rows, skipped = parse_ics(_ext["http_get"](c["url"])[0])
@@ -546,14 +545,6 @@ def _add_account(account, kind, found):
         except ValueError:
             pass                  # shown next to the calendar
     return {"calendars": len(found), "events": done}
-
-
-def google_finish(q):
-    return _add_account(calsync.google_finish(q), "google", calsync.google_calendars())
-
-
-def cals_google(d):
-    return calsync.google_begin(d)
 
 
 def cals_caldav(d):
@@ -683,14 +674,14 @@ def events_save(d):
     row = {"id": old["id"] if old else _nid(), "cal": "", "uid": old["uid"] if old else f"{uuid.uuid4()}@locally-ai", "title": title, "start": _iso(s), "end": _iso(e),
            "all_day": int(all_day), "tz": tz, "location": _text(d.get("location"), 300), "notes": _text(d.get("notes"), 4000),
            "rrule": rule, "exdates": ex, "remind": remind}
-    if cal:                       # Google or CalDAV: change it there, then read the calendar back
+    if cal:                       # CalDAV: change it there, then read the calendar back
         if row["rrule"] and cal["kind"] == "caldav" and not tz and not all_day:
             row["tz"] = calsync._local_tz()
         elif cal["kind"] == "caldav" and not tz and not all_day:
             utc = lambda x: x.astimezone(dt.timezone.utc).replace(tzinfo=None)
             row.update(start=_iso(utc(s)), end=_iso(utc(e)), tz="UTC")
         try:
-            (calsync.google_save if cal["kind"] == "google" else calsync.caldav_save)(cal, row, old)
+            calsync.caldav_save(cal, row, old)
         except LookupError:
             raise ValueError("this event no longer exists in " + cal["name"])
         try:
@@ -710,16 +701,13 @@ def events_delete(d):
     if cal:
         if not cal["writable"]:
             raise ValueError("this calendar is read-only here; delete the event in its own app")
-        if cal["kind"] == "google":
-            calsync.google_delete(cal, ev, bool(d.get("only")))
-        else:
-            line = None
-            if d.get("only") and ev["rrule"]:
-                t = _parse(d["only"])[0]
-                if ev["tz"] and not ev["all_day"]:
-                    t = t.astimezone(ZoneInfo(ev["tz"])).replace(tzinfo=None)
-                line = _ics_dt("EXDATE", _iso(t), ev)
-            calsync.caldav_delete(cal, ev, line)
+        line = None
+        if d.get("only") and ev["rrule"]:
+            t = _parse(d["only"])[0]
+            if ev["tz"] and not ev["all_day"]:
+                t = t.astimezone(ZoneInfo(ev["tz"])).replace(tzinfo=None)
+            line = _ics_dt("EXDATE", _iso(t), ev)
+        calsync.caldav_delete(cal, ev, line)
         try:
             _cal_sync(cal)
         except ValueError:
@@ -863,7 +851,7 @@ def notes_ai(d):
             out = _chat(_pick_model(None), "You edit the user's note. " + ask + " Keep Markdown formatting such as headings, lists, bold and links. Output only the new text, with no introduction or comments." + guard, text,
                         min(3500, 300 + len(text) // (1 if action == "hindi" else 2)), temperature=0.3)
     except OSError:
-        raise ValueError("the models aren't running. Start them with: llm start")
+        raise ValueError("the models aren't running. Close Locally AI and open it again")
     except RuntimeError as e:
         raise ValueError("that's too long for the model. Select a smaller part" if re.search(r"context|exceed|too long", str(e), re.I) else str(e))
     if not out:
@@ -1079,7 +1067,7 @@ def tasks_run(d):
     try:
         _models()
     except OSError:
-        raise ValueError("the models aren't running (llm start)")
+        raise ValueError("the models aren't running. Close Locally AI and open it again")
     if not _start_task(t):
         raise ValueError("it's already running")
     return {"started": True}
@@ -1143,7 +1131,7 @@ def tasks_parse(d):
                       "08:00 if they don't say. `days`: only for weekly. `date`: YYYY-MM-DD, only for once, otherwise empty. `uses`: web for news or anything online; calendar, todos, notes or email only when the request is about them.",
                       text, 500, schema=PARSE_SCHEMA, temperature=0.1)
     except OSError:
-        raise ValueError("the models aren't running. Start them with: llm start")
+        raise ValueError("the models aren't running. Close Locally AI and open it again")
     kind, days = r["repeat"], [i for i, x in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) if x in r["days"]]
     if kind in ("daily", "weekly"):            # small models mix these up, so days written in the request decide
         said = day_words(text)
@@ -1190,7 +1178,7 @@ def tasks_try(d):
                 out, src = run_task(t, lambda s: x.update(stage=s))
             x.update(status="done", output=out, sources=src)
         except Exception as e:
-            x.update(status="error", output="The models aren't running. Start them with: llm start" if isinstance(e, urllib.error.URLError) else str(e)[:300])
+            x.update(status="error", output="The models aren't running. Close Locally AI and open it again" if isinstance(e, urllib.error.URLError) else str(e)[:300])
     threading.Thread(target=go, daemon=True).start()
     return {"id": i}
 
@@ -1457,7 +1445,7 @@ def _scan_mail():
     except (ValueError, RuntimeError) as e:
         _mail_scan["error"] = str(e)
     except OSError:
-        _mail_scan["error"] = "The models aren't running. Start them with: llm start"
+        _mail_scan["error"] = "The models aren't running. Close Locally AI and open it again"
     except Exception as e:
         _mail_scan["error"] = f"{type(e).__name__}: {e}"[:200]
     finally:
@@ -1618,7 +1606,7 @@ OPS = {
     "todos/list": todos_list, "todos/save": todos_save, "todos/delete": _delete("todos"),
     "events/range": events_range, "events/save": events_save, "events/delete": events_delete, "events/import": events_import, "events/export": events_export,
     "cals/list": cals_list, "cals/add": cals_add, "cals/remove": cals_remove, "cals/refresh": cals_refresh, "cals/update": cals_update,
-    "cals/google": cals_google, "cals/caldav": cals_caldav, "cals/disconnect": cals_disconnect, "cals/default": cals_default,
+    "cals/caldav": cals_caldav, "cals/disconnect": cals_disconnect, "cals/default": cals_default,
     "mailev/list": mailev_list, "mailev/scan": mailev_scan, "mailev/add": mailev_add, "mailev/dismiss": mailev_dismiss,
     "tasks/list": tasks_list, "tasks/save": tasks_save, "tasks/delete": tasks_delete, "tasks/run": tasks_run, "tasks/runs": tasks_runs, "tasks/peek": tasks_peek, "tasks/parse": tasks_parse, "tasks/try": tasks_try, "tasks/tried": tasks_tried, "runs/recent": runs_recent, "runs/seen": runs_seen,
     "inbox/list": inbox_list, "inbox/sort": inbox_sort, "inbox/reply": inbox_reply,

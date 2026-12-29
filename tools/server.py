@@ -17,6 +17,7 @@ Endpoints (127.0.0.1:8090, JSON):
   POST /gen/start {"kind": "image"|"video", "prompt", "quality", "shape", "seed", "image"(data URL)} -> {"job": {...}}
   GET  /gen/jobs | /gen/job?id= | /gen/status ;  POST /gen/cancel {"id"} ;  GET /outputs/<date>/<file>
   POST /browser {"op": open|read|click|type|scroll|back|screenshot|close, ...}   (visible Chrome, own profile)
+  POST /chats/put|sync|info -> the chats on disk, ~/AI/chats.db (see chats.py)
   POST /planner/<op>      -> notes, to-dos, calendar, scheduled tasks, inbox sorting, compare votes (see planner.py)
   GET  /connectors ; POST /connectors/gmail {"address","app_password"} | /connectors/gmail/remove
   POST /gmail/search {"query","max"} | /gmail/read {"id"} | /gmail/draft {...} | /gmail/send {..., "confirmed": true}   (every connected mail account, see mailer.py)
@@ -34,6 +35,7 @@ import pathlib
 import json
 import re
 import socket
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -53,14 +55,23 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))     # python -I leaves this folder out
 import advisor  # noqa: E402,F401
+import extras
+import office
+import chats  # noqa: E402
+import firstrun  # noqa: E402,F401
 import installer  # noqa: E402
 import mailer  # noqa: E402
 import market  # noqa: E402
+import paths  # noqa: E402
 import planner  # noqa: E402
 import radar  # noqa: E402,F401
+import safeget  # noqa: E402
+import system  # noqa: E402
 
-HOST, PORT = "127.0.0.1", 8090
-ALLOWED_ORIGINS = {"http://localhost:8080", "http://127.0.0.1:8080"}
+HOST, PORT = "127.0.0.1", paths.TOOLS_PORT
+ALLOWED_ORIGINS = {f"http://localhost:{paths.PORT}", f"http://127.0.0.1:{paths.PORT}"}
+ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+CROSS_SITE_OK = ("/logo", "/outputs/", "/oauth/")      # pictures in the chat page, and coming back from a sign-in
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/151.0 Safari/537.36")
 MAX_PAGE_BYTES = 3_000_000
@@ -76,8 +87,7 @@ def is_public_url(url: str) -> bool:
     except socket.gaierror:
         return False
     for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+        if not safeget.is_public_ip(info[4][0]):
             return False
     return True
 
@@ -97,10 +107,8 @@ def http_get(url: str, data: bytes | None = None) -> tuple[str, str]:
 def _get(url: str, data: bytes | None, ua: str) -> tuple[str, str]:
     req = urllib.request.Request(url, data=data, headers={
         "User-Agent": ua, "Accept-Language": "en-IN,en;q=0.9,hi;q=0.8"})
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with safeget.open_public(req, timeout=15) as r:      # checks every redirect before following it
         final = r.geturl()
-        if not is_public_url(final):
-            raise ValueError("redirected to a non-public address")
         ctype = r.headers.get("Content-Type", "")
         raw = r.read(MAX_PAGE_BYTES)
         charset = r.headers.get_content_charset() or "utf-8"
@@ -143,21 +151,64 @@ class DDGParser(HTMLParser):
         return href
 
 
-SEARXNG = "http://127.0.0.1:8888/search"
-
-
 def search(q: str, n: int = 6):
-    try:
-        url = SEARXNG + "?" + urllib.parse.urlencode({"q": q, "format": "json", "language": "en-IN"})
-        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": HONEST_UA}), timeout=20) as r:
-            data = json.load(r)
+    engine = extras.search_url()
+    for only in ("", "yahoo,wikipedia") if engine else ():       # the usual sources, then two more when those refuse for a while
+        try:
+            url = engine + "?" + urllib.parse.urlencode({"q": q, "format": "json", "language": "en-IN", **({"engines": only} if only else {})})
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": HONEST_UA}), timeout=20) as r:
+                data = json.load(r)
+        except (OSError, ValueError):
+            break                                                # it isn't answering: DuckDuckGo
         out = [{"title": x.get("title", ""), "url": x.get("url", ""), "snippet": x.get("content", "")}
                for x in data.get("results", []) if x.get("url", "").startswith("http")]
         if out:
             return out[:n]
-    except (urllib.error.URLError, OSError, ValueError):
-        pass  # SearXNG not running -> try DuckDuckGo
-    return search_ddg(q, n)
+    try:
+        return search_ddg(q, n)
+    except (RuntimeError, OSError):
+        wiki = search_wiki(q, n)                                 # it refused: an encyclopedia is better than nothing
+        if wiki:
+            return wiki
+        raise RuntimeError("The search engines are refusing requests right now. Try again in a few minutes" + ("" if engine else ", or set up private search in Settings, Add-ons"))
+
+
+WIKI_SKIP = set("a an the of in on at to for from by with and or is are was were be been who whom whose what when where which why how many much old tall long far big high do does did it its this that there name list tell me about right now latest current currently one two three four five and year written wrote please metres meters".split())
+
+
+def search_wiki(q: str, n: int = 2):
+    """Wikipedia's own search. It wants the important words only, so the question words go; then names alone if that finds nothing."""
+    words = [w for w in re.findall(r"[^\W_][\w'’-]*", q) if w.lower() not in WIKI_SKIP]
+    names = [w for w in words if w[0].isupper() or w[0].isdigit()]
+    for terms in (words[:8], names[:5]):
+        if not terms:
+            continue
+        url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": " ".join(terms), "srlimit": n, "format": "json"})
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": HONEST_UA}), timeout=8) as r:
+                hits = json.load(r)["query"]["search"]
+        except (OSError, ValueError, KeyError):
+            return []
+        if hits:
+            return [{"title": h["title"] + " - Wikipedia", "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(h["title"].replace(" ", "_")),
+                     "snippet": unescape(re.sub(r"<[^>]+>", "", h.get("snippet", "")))} for h in hits]
+    return []
+
+
+def search_facts(q: str, n: int = 6):
+    """For the app's own fact look-ups: the web and Wikipedia together, so one of them refusing doesn't matter."""
+    with ThreadPoolExecutor(2) as ex:
+        w, web = ex.submit(search_wiki, q), ex.submit(search, re.sub(r"^\s*(who|what|when|where|which|how)\s+(is|was|are|were|did|does|do)\s+(the\s+)?|[?]", "", q, flags=re.I), n)      # search engines look up "first" or "who" otherwise
+        wiki = w.result()
+        try:
+            out = web.result()
+        except (RuntimeError, OSError):
+            out = []
+    have = {x["url"] for x in out}
+    out = out[:2] + [x for x in wiki if x["url"] not in have] + out[2:]
+    if not out:
+        raise RuntimeError("The search engines are refusing requests right now. Try again in a few minutes")
+    return out[:n]
 
 
 def search_ddg(q: str, n: int = 6):
@@ -173,7 +224,7 @@ def search_ddg(q: str, n: int = 6):
         if len(out) >= n:
             break
     if not out and "anomaly" in html:
-        raise RuntimeError("DuckDuckGo blocked the automated search; start SearXNG (see ~/AI/README.md)")
+        raise RuntimeError("The search engines are refusing requests right now. Try again in a few minutes")
     return out
 
 
@@ -236,7 +287,7 @@ def fetch(url: str):
 
 # ---------------- skills ----------------
 HOME = pathlib.Path.home()
-IMPORT_DIR = HOME / "AI" / "skills"
+IMPORT_DIR = paths.ROOT / "skills"
 SKILL_SOURCES = [                       # first one wins when two skills share a name
     ("Imported", IMPORT_DIR),
     ("Claude Code", HOME / ".claude" / "skills"),
@@ -374,11 +425,14 @@ def delete_skill(sid: str):
 
 
 # ---------------- speech to text (whisper.cpp) ----------------
-WHISPER_BIN = HOME / "AI" / "whisper.cpp" / "build" / "bin" / "whisper-server"
-WHISPER_MODELS = {   # quality -> (model file, port)
-    "fast": (HOME / "AI" / "models" / "stt-whisper" / "ggml-small-q5_1.bin", 8091),
-    "accurate": (HOME / "AI" / "models" / "stt-whisper" / "ggml-large-v3-turbo-q5_0.bin", 8092),
-}
+WHISPER_BIN = paths.engine("whisper/whisper-server", "whisper.cpp/build/bin/whisper-server")
+WHISPER_FILES = {"fast": ("ggml-small-q5_1.bin", PORT + 1), "accurate": ("ggml-large-v3-turbo-q5_0.bin", PORT + 2)}      # quality -> model file, port
+
+
+def whisper_model(quality):
+    return paths.model_file("stt-whisper/" + WHISPER_FILES[quality][0])
+
+
 WHISPER_IDLE_SECS = 600
 MAX_AUDIO_BYTES = 25_000_000
 _whisper = {}            # quality -> {"proc": Popen, "last": time}
@@ -394,7 +448,9 @@ def _port_open(port):
 
 
 def ensure_whisper(quality):
-    model, port = WHISPER_MODELS[quality]
+    if quality == "accurate" and not whisper_model(quality).exists() and whisper_model("fast").exists():
+        quality = "fast"          # only the small voice model is installed
+    model, port = whisper_model(quality), WHISPER_FILES[quality][1]
     with _whisper_lock:
         w = _whisper.get(quality)
         if w and w["proc"].poll() is None and _port_open(port):
@@ -439,7 +495,7 @@ def _is_pcm16k(b: bytes):
 
 
 def transcribe(audio: bytes, lang: str, quality: str, live: bool = False, prompt: str = ""):
-    if quality not in WHISPER_MODELS:
+    if quality not in WHISPER_FILES:
         quality = "fast"
     if not re.fullmatch(r"auto|[a-z]{2,3}", lang or ""):
         lang = "auto"
@@ -495,7 +551,7 @@ def _whisper_infer(port, wav_bytes, lang, quality, live, prompt):
 
 
 # ---------------- documents: extract text from attached files (kept in ~/AI/docs) ----------------
-DOCS_DIR = HOME / "AI" / "docs"
+DOCS_DIR = paths.ROOT / "docs"
 MAX_DOC_BYTES = 40_000_000
 MAX_DOC_CHARS = 600_000
 TEXT_EXT = {"txt", "md", "markdown", "csv", "tsv", "json", "jsonl", "xml", "yaml", "yml", "log", "ini", "toml", "py", "js", "ts",
@@ -594,6 +650,8 @@ def _pdf_text(path, td):
 
 
 def _office_convert(path, td, to):
+    if not shutil.which("soffice"):
+        raise ValueError("Files of this older kind need LibreOffice on this computer. Install it, or save the file as .docx, .xlsx, .pptx or PDF first")
     subprocess.run(["soffice", "--headless", "--norestore", f"-env:UserInstallation=file://{td}/lo", "--convert-to", to, "--outdir", td, path],
                    capture_output=True, timeout=120)
     out = [f for f in pathlib.Path(td).iterdir() if f.is_file() and f.suffix.lower() == "." + to.split(":")[0] and f.name != os.path.basename(path)]
@@ -615,6 +673,9 @@ def doc_extract(name: str, data: bytes):
         elif ext in ("docx", "xlsx", "pptx") and zipfile.is_zipfile(path):
             with zipfile.ZipFile(path) as z:
                 text, pages = {"docx": _docx_text, "xlsx": _xlsx_text, "pptx": _pptx_text}[ext](z)
+        elif ext in ("odt", "ods", "odp") and zipfile.is_zipfile(path):
+            with zipfile.ZipFile(path) as z:
+                text = office.opendocument(z)
         elif ext in ("html", "htm"):
             ex = TextExtractor(); ex.feed(data.decode("utf-8", "replace")); text = unescape("".join(ex.parts))
         elif ext in ("doc", "odt", "rtf", "ppt", "odp", "pages", "wpd"):
@@ -647,12 +708,16 @@ CONVERT = {("html", "docx"): "docx:MS Word 2007 XML", ("html", "pdf"): "pdf:writ
 
 
 def doc_convert(src_kind: str, to: str, content: str):
-    """Canvas downloads: HTML -> Word/PDF, CSV -> Excel/PDF, with LibreOffice."""
+    """Canvas downloads: Word and Excel are made here; the rest with LibreOffice. In the desktop app, PDFs come from the app window."""
     filt = CONVERT.get((src_kind, to))
     if not filt:
         raise ValueError(f"can't make .{to} from {src_kind}")
     if len(content) > 5_000_000:
         raise ValueError("too large")
+    if to in ("docx", "xlsx"):
+        return office.docx(content) if to == "docx" else office.xlsx(content)
+    if not shutil.which("soffice"):
+        raise ValueError("this needs LibreOffice on this computer")
     with tempfile.TemporaryDirectory() as td:
         src = os.path.join(td, "canvas." + src_kind)
         with open(src, "w", encoding="utf-8") as f:
@@ -678,84 +743,40 @@ def doc_get(did: str):
     return json.loads(f.read_text())
 
 
-# ---------------- Colab GPU (cloud.sh: session + SSH tunnel to port 8180) ----------------
-CLOUD_SH = HOME / "AI" / "cloud" / "cloud.sh"
-CLOUD_IDLE_SECS = 45 * 60
-_cloud = {"busy": False, "last": "", "used": 0.0, "wanted": False}
+# ---------------- which parts are there and running ----------------
+def parts():
+    """on: working now. ready: starts when it's needed. off: not installed or not set up."""
+    w = any(x["proc"].poll() is None for x in list(_whisper.values()))
+    gen = gen_status()
+    searx = bool(extras.search_url())
+    return {"voice": "on" if w else "ready" if WHISPER_BIN.exists() and any(whisper_model(k).exists() for k in WHISPER_FILES) else "off",
+            "speech": "on" if _tts.get("proc") and _tts["proc"].poll() is None else "ready" if extras.installed("speech") else "off",
+            "pictures": "on" if gen["busy"] else "ready" if gen["engine"] and gen["models"].get("image") else "off",
+            "search": "on" if searx else "starting" if extras.installed("search") else "basic", "browser": "on" if _browser.get("proc") and _browser["proc"].poll() is None else "ready" if extras.installed("browser") and extras.browser_program() else "off", "mail": len(mailer.accounts())}
 
 
-def _cloud_run(cmd, timeout=1800):
-    r = subprocess.run(["bash", str(CLOUD_SH), cmd], capture_output=True, text=True, timeout=timeout)
-    lines = [l for l in (r.stdout + r.stderr).splitlines() if l.strip()]
-    return r.returncode, lines
-
-
-def cloud_status():
-    try:
-        _, lines = _cloud_run("status", timeout=60)
-        st = json.loads(lines[-1]) if lines and lines[-1].startswith("{") else {}
-    except Exception:
-        st = {}
-    st.update(busy=_cloud["busy"], last=_cloud["last"])
-    return st
-
-
-def cloud_start():
-    if _cloud["busy"]:
-        return {"started": False, "busy": True}
-    def job():
-        _cloud.update(busy=True, last="asking Colab for a T4 GPU…", wanted=True, used=time.time())
-        try:
-            p = subprocess.Popen(["bash", str(CLOUD_SH), "start"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-            for line in p.stdout:
-                if line.strip():
-                    _cloud["last"] = line.strip()[:200]
-            p.wait()
-            if p.returncode:
-                _cloud["wanted"] = False
-        except Exception as e:
-            _cloud["last"] = f"ERROR: {e}"
-        finally:
-            _cloud["busy"] = False
-    threading.Thread(target=job, daemon=True).start()
-    return {"started": True}
-
-
-def cloud_stop():
-    _cloud.update(wanted=False)
-    code, lines = _cloud_run("stop", timeout=120)
-    _cloud["last"] = lines[-1] if lines else ""
-    return {"stopped": code == 0}
-
-
-def _cloud_watch():
-    """Release the free GPU when unused; reopen the tunnel if it dropped."""
-    while True:
-        time.sleep(60)
-        if not _cloud["wanted"] or _cloud["busy"]:
-            continue
-        try:
-            if time.time() - _cloud["used"] > CLOUD_IDLE_SECS:
-                cloud_stop(); _cloud["last"] = "stopped after 45 minutes unused"
-            else:
-                _cloud_run("tunnel", timeout=60)
-        except Exception:
-            pass
+def can():
+    """What works on this computer, so the page and the models are only offered that."""
+    g = gen_status()
+    return {"image": g["engine"] and g["models"]["image"], "video": g["engine"] and (g["models"]["video-fast"] or g["models"]["video-better"]), "video_fast": g["models"]["video-fast"], "video_better": g["models"]["video-better"],
+            "voice": WHISPER_BIN.exists() and any(whisper_model(k).exists() for k in WHISPER_FILES), "accurate": whisper_model("accurate").exists(), "speech": extras.installed("speech"), "voices": extras.installed("voices"),
+            "browser": extras.installed("browser") and bool(extras.browser_program()), "mail": bool(mailer.accounts()), "office": bool(shutil.which("soffice"))}
 
 
 # ---------------- text to speech (tts.py in the venv) ----------------
-TTS_PY = [str(HOME / "AI" / "venv" / "bin" / "python"), "-I", str(HOME / "AI" / "tools" / "tts.py")]
-TTS_PORT = 8093
+TTS_PORT = PORT + 3
 _tts = {}
 
 
 def ensure_tts():
+    if not extras.installed("speech"):
+        raise RuntimeError("it isn't set up yet. You can add it in Settings, Voice")
     with _whisper_lock:
         p = _tts.get("proc")
         if p and p.poll() is None and _port_open(TTS_PORT):
             _tts["last"] = time.time()
             return
-        proc = subprocess.Popen(TTS_PY, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc = subprocess.Popen([str(extras.python("speech")), "-I", str(paths.CODE / "tts.py")], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(160):
             if _port_open(TTS_PORT):
                 break
@@ -784,7 +805,7 @@ def speak(payload: dict) -> bytes:
 
 
 # ---------------- memory (facts the assistant keeps about the user) ----------------
-MEMORY_FILE = HOME / "AI" / "memory.json"
+MEMORY_FILE = paths.ROOT / "memory.json"
 MAX_MEMORIES, MAX_MEMORY_CHARS = 150, 400
 _mem_lock = threading.Lock()
 
@@ -798,6 +819,7 @@ def _mem_load():
 
 def _mem_save(items):
     tmp = MEMORY_FILE.with_suffix(".tmp")
+    tmp.touch(0o600)
     tmp.write_text(json.dumps({"items": items}, ensure_ascii=False, indent=1), "utf-8")
     os.replace(tmp, MEMORY_FILE)
 
@@ -838,15 +860,21 @@ def memory_op(op: str, data: dict):
 
 
 # ---------------- image & video generation (stable-diffusion.cpp, one job at a time) ----------------
-SD_CLI = HOME / "AI" / "sdcpp" / "build" / "bin" / "sd-cli"
-OUT_DIR = HOME / "AI" / "outputs"
-LLAMA = "http://127.0.0.1:8080"
-ZI, WAN = HOME / "AI" / "models" / "image-zimage", HOME / "AI" / "models" / "video-wan"
-GEN_FILES = {
-    "image": [ZI / "z_image_turbo-Q3_K.gguf", ZI / "ae.safetensors", ZI / "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"],
-    "video-fast": [WAN / "wan2.1_t2v_1.3B_fp16.safetensors", WAN / "wan_2.1_vae.safetensors", WAN / "umt5-xxl-encoder-Q4_K_M.gguf"],
-    "video-better": [WAN / "Wan2.2-TI2V-5B-Q4_K_S.gguf", WAN / "wan2.2_vae.safetensors", WAN / "umt5-xxl-encoder-Q4_K_M.gguf"],
+SD_CLI = paths.engine("images/sd-cli", "sdcpp/build/bin/sd-cli")
+OUT_DIR = paths.ROOT / "outputs"
+LLAMA = paths.LLAMA
+GEN_NAMES = {
+    "image": ("image-zimage", "z_image_turbo-Q3_K.gguf", "ae.safetensors", "Qwen3-4B-Instruct-2507-Q4_K_M.gguf"),
+    "video-fast": ("video-wan", "wan2.1_t2v_1.3B_fp16.safetensors", "wan_2.1_vae.safetensors", "umt5-xxl-encoder-Q4_K_M.gguf"),
+    "video-better": ("video-wan", "Wan2.2-TI2V-5B-Q4_K_S.gguf", "wan2.2_vae.safetensors", "umt5-xxl-encoder-Q4_K_M.gguf"),
 }
+
+
+def gen_files(kind):
+    folder, *names = GEN_NAMES[kind]
+    return [paths.model_file(f"{folder}/{n}") for n in names]
+
+
 IMAGE_SIZES = {   # quality -> shape -> (w, h)
     "quick": {"square": (512, 512), "portrait": (448, 640), "landscape": (640, 448)},
     "good": {"square": (768, 768), "portrait": (640, 896), "landscape": (896, 640)},
@@ -865,13 +893,13 @@ _gen_wake = threading.Event()
 
 def gen_status():
     return {"engine": SD_CLI.exists(),
-            "models": {k: all(f.exists() for f in v) for k, v in GEN_FILES.items()},
+            "models": {k: all(f.exists() for f in gen_files(k)) for k in GEN_NAMES},
             "busy": any(j["status"] in ("queued", "running") for j in _jobs.values())}
 
 
 def _preview_file(job):
     base = OUT_DIR / job["_file"]
-    return base.with_name(base.stem + ("-preview.png" if job["kind"] == "image" else "-preview-000.png"))
+    return base.with_name(base.stem + ("-preview.png" if job["kind"] == "image" else "-preview.webp"))
 
 
 def _public(job):
@@ -898,10 +926,10 @@ def gen_start(d: dict):
         quality = "fast"
     if d.get("image") and kind == "video":
         quality = "better"                      # only the 5B model can start from a picture
-    files = GEN_FILES["image" if kind == "image" else VIDEO_PRESETS[quality]["files"]]
+    files = gen_files("image" if kind == "image" else VIDEO_PRESETS[quality]["files"])
     missing = [f.name for f in files if not f.exists()]
     if not SD_CLI.exists() or missing:
-        raise ValueError("generation models are not installed yet: run ~/AI/download-gen.sh")
+        raise ValueError("the picture and video models aren't installed yet")
     try:
         seed = int(d.get("seed"))
     except (TypeError, ValueError):
@@ -963,17 +991,17 @@ def _free_gpu():
 
 def _gen_cmd(job):
     out = OUT_DIR / job["_file"]
-    pv = out.with_name(out.stem + ("-preview.png" if job["kind"] == "image" else "-preview-%03d.png"))
-    common = ["--backend", "te=cpu,diffusion=vulkan1,vae=vulkan1", "--vae-tiling", "-s", str(job["seed"]), "-o", str(out),
-              "--preview", "proj", "--preview-path", str(pv), "--preview-interval", "1"]   # cheap live preview for the UI
+    pv = out.with_name(out.stem + ("-preview.png" if job["kind"] == "image" else "-preview.webp"))
+    common = ["--backend", "te=cpu,diffusion=vulkan1,vae=vulkan1", "--vae-tiling", "--disable-image-metadata", "-s", str(job["seed"]), "-o", str(out),
+              "--preview", "proj", "--preview-path", str(pv), "--preview-interval", "1"]   # cheap live preview for the UI; the metadata would hold full folder paths, so a shared picture would give away the user name
     if job["kind"] == "image":
         w, h = IMAGE_SIZES[job["quality"]][job["shape"]]
-        diff, vae, llm = GEN_FILES["image"]
+        diff, vae, llm = gen_files("image")
         return [str(SD_CLI), "--diffusion-model", str(diff), "--vae", str(vae), "--llm", str(llm), "-p", job["prompt"],
                 "--cfg-scale", "1.0", "--steps", "8" if job["quality"] == "good" else "6",
                 "-W", str(w), "-H", str(h)] + common
     p = VIDEO_PRESETS[job["quality"]]
-    diff, vae, t5 = GEN_FILES[p["files"]]
+    diff, vae, t5 = gen_files(p["files"])
     w, h = p["sizes"][job["shape"]]
     cmd = [str(SD_CLI), "-M", "vid_gen", "--diffusion-model", str(diff), "--vae", str(vae), "--t5xxl", str(t5),
            "-p", job["prompt"], "-n", job["negative"] or "blurry, distorted, low quality, static, watermark, text",
@@ -1020,7 +1048,7 @@ def _run_job(job):
     code = proc.wait()
     job.pop("_proc", None)
     out = OUT_DIR / job["_file"]
-    for f in out.parent.glob(out.stem + "-preview*.png"):
+    for f in out.parent.glob(out.stem + "-preview*"):
         f.unlink(missing_ok=True)
     if job.get("_cancel"):
         job.update(status="cancelled", stage="Cancelled")
@@ -1060,23 +1088,33 @@ def safe_output(rel: str):
 
 
 # ---------------- browser control (Playwright service in ~/AI/venv) ----------------
-BROWSER_PY = [str(HOME / "AI" / "venv" / "bin" / "python"), "-I", str(HOME / "AI" / "tools" / "browser.py")]
-BROWSER_PORT = 8094
+BROWSER_PORT = PORT + 4
 _browser = {}
 
 
+def extras_remove(d):
+    for name, kept in (("speech", _tts), ("browser", _browser)):
+        if d.get("id") == name and kept.get("proc"):
+            kept.pop("proc").terminate()
+    return extras.remove(d)
+
+
 def ensure_browser():
+    if not extras.installed("browser"):
+        raise RuntimeError("Browser control isn't set up yet. You can add it in Settings, Add-ons")
+    if not extras.browser_program():
+        raise RuntimeError("Browser control needs Chrome, Chromium, Brave or Edge on this computer")
     with _whisper_lock:
         p = _browser.get("proc")
         if p and p.poll() is None and _port_open(BROWSER_PORT):
             return
-        log = open(HOME / "AI" / "browser.log", "ab")
-        proc = subprocess.Popen(BROWSER_PY, stdout=log, stderr=log)
+        log = open(paths.ROOT / "browser.log", "ab")
+        proc = subprocess.Popen([str(extras.python("browser")), "-I", str(paths.CODE / "browser.py"), extras.browser_program()], stdout=log, stderr=log)
         for _ in range(80):
             if _port_open(BROWSER_PORT):
                 break
             if proc.poll() is not None:
-                raise RuntimeError("browser service failed to start (see ~/AI/browser.log)")
+                raise RuntimeError("browser service failed to start (see browser.log in the data folder)")
             time.sleep(0.25)
         else:
             proc.kill()
@@ -1095,7 +1133,7 @@ def browser_op(d: dict):
 
 
 # ---------------- connectors: settings file (0600, never sent to the page) ----------------
-CONN_FILE = HOME / "AI" / "connectors.json"
+CONN_FILE = paths.ROOT / "connectors.json"
 _conn_lock = threading.Lock()
 
 
@@ -1119,7 +1157,7 @@ def connectors_public():
     c = conn_load()
     g = c.get("gmail") or {}
     return {"gmail": {"connected": bool(g.get("address")), "address": g.get("address", "")}, "mail": mailer.public(),
-            "google": bool(c.get("google")), "caldav": [{"id": a["id"], "name": a["name"], "user": a["user"]} for a in c.get("caldav") or []],
+            "caldav": [{"id": a["id"], "name": a["name"], "user": a["user"]} for a in c.get("caldav") or []],
             "mcp": mcp_list()}
 
 
@@ -1148,7 +1186,7 @@ class MCPServer:
             argv, env = market.sandbox(self.cfg), {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "XDG_RUNTIME_DIR")}
         else:
             argv, env = shlex.split(self.cfg["command"]), {**os.environ, **(self.cfg.get("env") or {})}
-        log = open(HOME / "AI" / f"mcp-{self.cfg['id']}.log", "ab")
+        log = open(paths.ROOT / f"mcp-{self.cfg['id']}.log", "ab")
         with log:
             self.proc = _spawner.submit(subprocess.Popen, argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log, env=env, cwd=str(HOME)).result()
         threading.Thread(target=self._reader, daemon=True).start()
@@ -1229,7 +1267,7 @@ def mcp_drop(sid):
     if srv:
         srv.stop()
     try:
-        (HOME / "AI" / f"mcp-{sid}.log").unlink()
+        (paths.ROOT / f"mcp-{sid}.log").unlink()
     except OSError:
         pass
 
@@ -1361,23 +1399,29 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _allowed(self, path, need_origin=False):
+        """Only the chat page may use this. The Host check stops a website whose name was pointed at this laptop."""
+        if self.headers.get("Host", "").lower() not in ALLOWED_HOSTS:
+            return False
+        origin = self.headers.get("Origin")
+        if origin is not None or need_origin:
+            return origin in ALLOWED_ORIGINS
+        return self.headers.get("Sec-Fetch-Site", "none") in ("none", "same-origin") or path.startswith(CROSS_SITE_OK)
+
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
+        if not self._allowed(u.path):
+            return self._send(403, {"error": "forbidden"})
         q = urllib.parse.parse_qs(u.query)
         try:
             if u.path == "/health":
-                try:
-                    urllib.request.urlopen("http://127.0.0.1:8888/healthz", timeout=1).close()
-                    searx = True
-                except Exception:
-                    searx = False
-                return self._send(200, {"ok": True, "searxng": searx})
+                return self._send(200, {"ok": True, "searxng": bool(extras.search_url()), "can": can(), "home": paths.shown(paths.ROOT), "packaged": paths.PACKAGED, "version": os.environ.get("LAI_VERSION", "")})
             if u.path == "/search":
                 query = (q.get("q") or [""])[0].strip()
                 if not query:
                     return self._send(400, {"error": "missing q"})
                 n = max(1, min(10, int((q.get("n") or ["6"])[0])))
-                return self._send(200, {"query": query, "results": search(query, n)})
+                return self._send(200, {"query": query, "results": (search_facts if q.get("facts") else search)(query, n)})
             if u.path == "/logo":
                 pic = market.logo((q.get("k") or [""])[0])
                 self.send_response(200 if pic else 404)
@@ -1393,8 +1437,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send_file(safe_output(u.path[len("/outputs/"):]))
             if u.path == "/docs/get":
                 return self._send(200, doc_get((urllib.parse.parse_qs(u.query).get("id") or [""])[0]))
-            if u.path == "/cloud/status":
-                return self._send(200, cloud_status())
             if u.path == "/gen/status":
                 return self._send(200, gen_status())
             if u.path == "/gen/jobs":
@@ -1414,8 +1456,6 @@ class Handler(BaseHTTPRequestHandler):
                             meta = {}
                         items.append({**meta, "url": "/outputs/" + media.relative_to(OUT_DIR).as_posix(), "time": int(media.stat().st_mtime)})
                 return self._send(200, {"items": items, "folder": str(OUT_DIR)})
-            if u.path == "/oauth/google":
-                return self._oauth_done(lambda: planner.google_finish({k: v[0] for k, v in q.items()}) and "Google Calendar")
             if u.path == "/oauth/mcp":
                 return self._oauth_done(lambda: market.finish({k: v[0] for k, v in q.items()}))
             if u.path == "/connectors":
@@ -1485,7 +1525,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         # only the chat page may change files (blocks other websites posting here)
-        if self.headers.get("Origin", "") not in ALLOWED_ORIGINS:
+        if not self._allowed(self.path, need_origin=True):
             return self._send(403, {"error": "forbidden"})
         try:
             u = urllib.parse.urlparse(self.path)
@@ -1521,6 +1561,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not 0 < n <= MAX_GEN_BODY:
                     return self._send(400, {"error": "request missing or too large"})
                 return self._send(200, gen_start(json.loads(self.rfile.read(n))))
+            if u.path.startswith("/chats/"):
+                n = int(self.headers.get("Content-Length", "0"))
+                if not 0 < n <= chats.MAX_BODY:
+                    return self._send(400, {"error": "request missing or too large"})
+                return self._send(200, chats.handle(u.path[len("/chats/"):], json.loads(self.rfile.read(n))))
             if u.path.startswith("/planner/"):
                 n = int(self.headers.get("Content-Length", "0"))
                 if not 0 < n <= 12_000_000:
@@ -1541,13 +1586,15 @@ class Handler(BaseHTTPRequestHandler):
             mc = {"/mcp/add": mcp_add, "/mcp/update": mcp_update, "/mcp/remove": mcp_remove, "/mcp/call": mcp_call}
             if u.path in mc:
                 return self._send(200, mc[u.path](data))
-            if u.path == "/cloud/start":
-                return self._send(200, cloud_start())
-            if u.path == "/cloud/stop":
-                return self._send(200, cloud_stop())
-            if u.path == "/cloud/touch":
-                _cloud.update(used=time.time(), wanted=True)
-                return self._send(200, {"ok": True})
+            ex = {"/extras/status": lambda _d: extras.status(), "/extras/install": extras.install, "/extras/cancel": extras.cancel, "/extras/remove": extras_remove}
+            if u.path in ex:
+                return self._send(200, ex[u.path](data))
+            if u.path == "/system/now":
+                return self._send(200, {**system.now(), "parts": parts()})
+            if u.path == "/system/storage":
+                return self._send(200, system.storage(installer.config()["install_dir"]))
+            if u.path == "/system/log":
+                return self._send(200, system.log(str(data.get("name", ""))))
             if u.path == "/gen/cancel":
                 return self._send(200, gen_cancel(str(data.get("id", ""))))
             if u.path == "/speak":
@@ -1566,29 +1613,89 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def _clear_leftovers():
+    """After a crash, voice or picture engines of the last run can still be there. Only the installed app's own copies are touched."""
+    ours = tuple(str(paths.ROOT.resolve() / "engines" / x) + "/" for x in ("whisper", "images"))
+    for p in pathlib.Path("/proc").glob("[0-9]*"):
+        try:
+            if os.readlink(p / "exe").startswith(ours):
+                os.kill(int(p.name), 15)
+        except OSError:
+            pass
+
+
+def _family():
+    """Every program started by this helper, and the programs those started."""
+    kids = {}
+    for d in os.listdir("/proc"):
+        if d.isdigit():
+            try:
+                with open(f"/proc/{d}/stat") as f:
+                    state, parent = f.read().rsplit(")", 1)[1].split()[:2]
+            except (OSError, ValueError):
+                continue
+            if state != "Z":
+                kids.setdefault(int(parent), []).append(int(d))
+    out, todo = [], [os.getpid()]
+    while todo:
+        for k in kids.get(todo.pop(), []):
+            out.append(k)
+            todo.append(k)
+    return out
+
+
+def _parent(pid):
+    try:
+        with open(f"/proc/{pid}/stat") as f:
+            return int(f.read().rsplit(")", 1)[1].split()[1])
+    except (OSError, ValueError):
+        return 0
+
+
+def _end_family(soft=1.5):
+    """Nothing may stay behind when the app closes: ask everything to stop, then make it."""
+    import signal
+    mine = [int(k) for k in _family() if _parent(k) == os.getpid()]      # first the ones started here: a browser then closes its own parts tidily
+    for who, sig, patience in ((lambda: mine, signal.SIGTERM, 1.5), (_family, signal.SIGTERM, soft), (_family, signal.SIGKILL, 1)):
+        end = time.time() + patience
+        for pid in who():
+            try:
+                os.kill(pid, sig)
+            except OSError:
+                pass
+        while _family():
+            if time.time() > end:
+                break
+            time.sleep(0.05)
+        else:
+            return
+
+
 if __name__ == "__main__":
+    if paths.PACKAGED:
+        _clear_leftovers()
     print(f"tools helper on http://{HOST}:{PORT}")
     import signal
     signal.signal(signal.SIGTERM, lambda *_: (_ for _ in ()).throw(SystemExit))   # run cleanup on llm stop
+    try:
+        import ctypes
+        ctypes.CDLL(None).prctl(36, 1)                           # PR_SET_CHILD_SUBREAPER: programs whose starter is gone stay in this family
+    except (OSError, AttributeError):
+        pass
     threading.Thread(target=_whisper_reaper, daemon=True).start()
-    threading.Thread(target=_cloud_watch, daemon=True).start()
     threading.Thread(target=_gen_worker, daemon=True).start()
     mailer.setup(load=conn_load, save=conn_save, lock=_conn_lock, html_text=_html_text)
     planner.setup(search=search, fetch=fetch, http_get=http_get, is_public_url=is_public_url, gmail_search=mailer.search, gmail_read=mailer.read,
                   mail_recent=mailer.recent_full, conn_load=conn_load, conn_save=conn_save, conn_lock=_conn_lock, gpu_busy=lambda: gen_status()["busy"])
+    chats.setup()
+    chats.start_backups([chats.DB_FILE, planner.DB_FILE])
     installer.start()
+    extras.begin()
     market.setup(load=conn_load, save=conn_save, lock=_conn_lock, is_public_url=is_public_url, restart=mcp_restart, drop=mcp_drop, skills_dir=IMPORT_DIR, scan_skills=scan_skills, parse=parse_frontmatter)
     try:
         ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
     finally:
-        for w in _whisper.values():
-            w["proc"].terminate()
-        if _tts.get("proc"):
-            _tts["proc"].terminate()
-        if _browser.get("proc"):
-            _browser["proc"].terminate()
-        for srv in _mcp.values():
-            srv.stop()
-        for j in _jobs.values():
-            if j.get("_proc"):
-                j["_proc"].terminate()
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)            # a second "stop" must not interrupt the cleaning up
+        _end_family()
+        sys.stdout.flush()
+        os._exit(0)               # everything is cleaned up: don't wait for web pages that are still loading

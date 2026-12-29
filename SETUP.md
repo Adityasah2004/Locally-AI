@@ -1,6 +1,6 @@
 # Setting up Locally AI from scratch
 
-A private ChatGPT/Claude-style assistant that runs on your own laptop: a dozen open models you can switch between, a chat page, web search, documents, a canvas, charts, voice in and out, image and video generation, browser control, Gmail and MCP connectors, and an optional free Google Colab GPU for bigger models. No Ollama, no cloud account needed.
+A private ChatGPT/Claude-style assistant that runs on your own laptop: a dozen open models you can switch between, a chat page, web search, documents, a canvas, charts, voice in and out, image and video generation, browser control, Gmail and MCP connectors. No Ollama, no cloud account needed.
 
 Built and tested on Fedora 44 (GNOME, Wayland) on a laptop with 14 GB RAM, a 4 GB NVIDIA GPU and an integrated AMD GPU. Other Linux distributions work with the equivalent packages. Model list and speed measurements: [MODELS.md](MODELS.md).
 
@@ -90,8 +90,7 @@ llm status
 ```
 
 Optional extras:
-- **Web search** (private SearXNG in Docker): `sudo systemctl enable --now docker.socket && llm setup-search`
-- **Colab GPU** (free T4, bigger models): install the `colab` CLI and sign in, then Settings → Models → Start, or `llm cloud start`. See the Colab section in README.md.
+- **Web search**: in the desktop app, Settings, Add-ons. For the developer copy, a private SearXNG in Docker: `sudo systemctl enable --now docker.socket && llm setup-search`
 - **Gmail**: Settings → Connectors, with a Google app password. Sending always asks you first.
 
 ## Layout
@@ -99,10 +98,9 @@ Optional extras:
 | Path | What it is |
 |---|---|
 | `ui/index.html` | the whole chat app (one file) + `ui/vendor` (KaTeX, Chart.js) |
-| `tools/server.py` | helper: search, page reading, documents, memory, voice, image/video jobs, connectors, Colab control |
+| `tools/server.py` | helper: search, page reading, documents, memory, voice, image/video jobs, connectors |
 | `tools/tts.py`, `tools/browser.py` | read-aloud and browser-control services (run in the venv) |
 | `models.ini` | model list for the llama.cpp router |
 | `bin/llm` | start / stop / status command |
-| `cloud/` | Colab GPU scripts |
 
 Private data never leaves `~/AI` and isn't in this repository: chats live in the browser, memory in `memory.json`, attached documents in `docs/`, connector settings in `connectors.json` (mode 0600), pictures in `outputs/`.

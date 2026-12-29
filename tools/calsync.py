@@ -1,18 +1,14 @@
-"""Two-way calendars for Locally AI: Google Calendar (its API, with your own OAuth client) and any CalDAV server
+"""Two-way calendars for Locally AI, over CalDAV
 (Nextcloud, iCloud, Fastmail, Zoho, Yahoo, Radicale…). Logins live in ~/AI/connectors.json.
 
 Used by planner.py. Every function that reads events returns rows for its `events` table.
 """
 import base64
 import datetime as dt
-import hashlib
 import ipaddress
 import json
 import re
-import secrets
 import socket
-import threading
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -22,12 +18,6 @@ from zoneinfo import ZoneInfo
 
 _ext = {}                         # load, save, lock, parse_ics
 PAST, FUTURE = 45, 400            # days kept on the laptop
-REDIRECT = "http://127.0.0.1:8090/oauth/google"
-G_AUTH, G_TOKEN, G_API = "https://accounts.google.com/o/oauth2/v2/auth", "https://oauth2.googleapis.com/token", "https://www.googleapis.com/calendar/v3"
-G_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly"
-_pending = {}                     # OAuth state -> what we need when the browser comes back
-_tokens = {}
-_tok_lock = threading.Lock()
 
 
 def setup(**ext):
@@ -57,150 +47,6 @@ def _local_tz():
         return name
     except Exception:
         return "UTC"
-
-
-# ================= Google =================
-def google_begin(d):
-    cid, sec = re.sub(r"\s", "", str(d.get("client_id", ""))), re.sub(r"\s", "", str(d.get("client_secret", "")))
-    if not cid.endswith(".apps.googleusercontent.com") or not sec:
-        raise ValueError("Paste both the client ID (it ends in .apps.googleusercontent.com) and the client secret")
-    state, ver = secrets.token_urlsafe(24), secrets.token_urlsafe(64)
-    for k in [k for k, v in _pending.items() if time.time() - v["at"] > 900]:
-        _pending.pop(k, None)
-    _pending[state] = {"cid": cid, "sec": sec, "ver": ver, "at": time.time()}
-    chal = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).rstrip(b"=").decode()
-    return {"url": G_AUTH + "?" + urllib.parse.urlencode({"client_id": cid, "redirect_uri": REDIRECT, "response_type": "code", "scope": G_SCOPES, "state": state,
-                                                         "code_challenge": chal, "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent"})}
-
-
-def _token(params):
-    req = urllib.request.Request(G_TOKEN, urllib.parse.urlencode(params).encode())
-    try:
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        try:
-            j = json.load(e)
-        except ValueError:
-            j = {}
-        if j.get("error") == "invalid_grant":
-            raise ValueError("Google signed this app out. Connect Google Calendar again (apps left in “Testing” are signed out after 7 days)")
-        raise ValueError("Google refused: " + str(j.get("error_description") or j.get("error") or e.code)[:200])
-
-
-def google_finish(q):
-    """The browser returns here after the user agreed. Returns the account id."""
-    p = _pending.pop(q.get("state", ""), None)
-    if not p or time.time() - p["at"] > 900:
-        raise ValueError("This sign-in link is no longer valid. Start again from Settings → Connectors.")
-    if q.get("error") or not q.get("code"):
-        raise ValueError("Google Calendar wasn't connected" + (": access was declined" if q.get("error") == "access_denied" else ""))
-    t = _token({"client_id": p["cid"], "client_secret": p["sec"], "code": q["code"], "code_verifier": p["ver"], "grant_type": "authorization_code", "redirect_uri": REDIRECT})
-    if not t.get("refresh_token"):
-        raise ValueError("Google didn't give lasting access. Remove the app at myaccount.google.com/connections and connect again")
-    if "calendar.events" not in t.get("scope", ""):
-        raise ValueError("Calendar access wasn't ticked on Google's page. Connect again and tick every box")
-    _update(lambda c: c.__setitem__("google", {"client_id": p["cid"], "client_secret": p["sec"], "refresh_token": t["refresh_token"]}))
-    _tokens["google"] = (t["access_token"], time.time() + int(t.get("expires_in", 3600)) - 120)
-    return "google"
-
-
-def _g(method, path, params=None, body=None, headers=None):
-    with _tok_lock:
-        tok = _tokens.get("google")
-        if not tok or tok[1] < time.time():
-            g = _ext["load"]().get("google")
-            if not g:
-                raise ValueError("Google Calendar isn't connected")
-            t = _token({"client_id": g["client_id"], "client_secret": g["client_secret"], "refresh_token": g["refresh_token"], "grant_type": "refresh_token"})
-            tok = _tokens["google"] = (t["access_token"], time.time() + int(t.get("expires_in", 3600)) - 120)
-    req = urllib.request.Request(G_API + path + ("?" + urllib.parse.urlencode(params) if params else ""), json.dumps(body).encode() if body is not None else None,
-                                 {"Authorization": "Bearer " + tok[0], "Content-Type": "application/json", **(headers or {})}, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        try:
-            msg = json.load(e)["error"]["message"]
-        except Exception:
-            msg = f"HTTP {e.code}"
-        if e.code == 401:
-            _tokens.pop("google", None)
-        if e.code in (404, 410):
-            raise LookupError(msg)
-        if e.code == 412:
-            raise ValueError("This event was changed in Google meanwhile. Update the calendar and try again")
-        raise ValueError("Google Calendar: " + msg[:200])
-
-
-def google_calendars():
-    out, page = [], None
-    while True:
-        r = _g("GET", "/users/me/calendarList", {"maxResults": 250, **({"pageToken": page} if page else {})})
-        out += [{"remote": c["id"], "name": c.get("summaryOverride") or c.get("summary") or c["id"], "color": c.get("backgroundColor", ""), "write": c.get("accessRole") in ("owner", "writer"),
-                 "hidden": not c.get("selected", False), "primary": bool(c.get("primary"))} for c in r.get("items", [])]
-        page = r.get("nextPageToken")
-        if not page:
-            return out
-
-
-def _g_when(x, tz):
-    if x.get("date"):
-        return x["date"] + "T00:00", 1, ""
-    d = dt.datetime.fromisoformat(x["dateTime"])
-    return d.astimezone().replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M"), 0, ""
-
-
-def google_events(cal):
-    lo, hi = _window()
-    out, page, path = [], None, f"/calendars/{urllib.parse.quote(cal['remote'], safe='')}/events"
-    while True:
-        r = _g("GET", path, {"singleEvents": "true", "maxResults": 2500, "timeMin": lo.strftime("%Y-%m-%dT%H:%M:%SZ"), "timeMax": hi.strftime("%Y-%m-%dT%H:%M:%SZ"), **({"pageToken": page} if page else {})})
-        for e in r.get("items", []):
-            if e.get("status") == "cancelled" or not e.get("start") or not e.get("end") or e.get("eventType") == "workingLocation":
-                continue
-            s, day, tz = _g_when(e["start"], "")
-            en, _, _ = _g_when(e["end"], "")
-            out.append({"uid": e.get("iCalUID", e["id"]), "title": (e.get("summary") or "(no title)")[:300], "start": s, "end": en, "all_day": day, "tz": tz, "location": (e.get("location") or "")[:300],
-                        "notes": (e.get("description") or "")[:4000], "rrule": "", "exdates": "[]",
-                        "remote": json.dumps({"id": e["id"], "series": e.get("recurringEventId", ""), "link": e.get("htmlLink", ""), "guests": len(e.get("attendees") or [])})})
-        page = r.get("nextPageToken")
-        if not page:
-            return out
-
-
-def _g_body(ev):
-    tz = _local_tz()
-    w = (lambda v: {"date": v[:10], "dateTime": None, "timeZone": None}) if ev["all_day"] else (lambda v: {"dateTime": v + ":00", "timeZone": tz, "date": None})
-    b = {"summary": ev["title"], "location": ev["location"], "description": ev["notes"], "start": w(ev["start"]), "end": w(ev["end"])}
-    if ev.get("rrule"):
-        b["recurrence"] = ["RRULE:" + ev["rrule"]]
-    if "remind" in ev:
-        b["reminders"] = {"useDefault": False, "overrides": [] if ev["remind"] is None else [{"method": "popup", "minutes": min(40320, ev["remind"])}]}
-    return b
-
-
-def google_save(cal, ev, old=None):
-    """Guests are never emailed from here (sendUpdates=none)."""
-    path = f"/calendars/{urllib.parse.quote(cal['remote'], safe='')}/events"
-    body = _g_body(ev)
-    if not old:
-        for k in ("start", "end"):
-            body[k] = {a: b for a, b in body[k].items() if b is not None}
-        return _g("POST", path, {"sendUpdates": "none"}, body)
-    body.pop("recurrence", None)
-    body.pop("reminders", None)
-    return _g("PATCH", f"{path}/{urllib.parse.quote(json.loads(old['remote'])['id'], safe='')}", {"sendUpdates": "none"}, body)
-
-
-def google_delete(cal, ev, only):
-    r = json.loads(ev["remote"])
-    eid = r["id"] if only or not r["series"] else r["series"]
-    try:
-        _g("DELETE", f"/calendars/{urllib.parse.quote(cal['remote'], safe='')}/events/{urllib.parse.quote(eid, safe='')}", {"sendUpdates": "none"})
-    except LookupError:
-        pass                      # already gone
 
 
 # ================= CalDAV =================
@@ -423,14 +269,4 @@ def caldav_delete(cal, ev, only_line):
 
 
 def disconnect(aid):
-    if aid == "google":
-        g = _ext["load"]().get("google") or {}
-        _tokens.pop("google", None)
-        _update(lambda c: c.pop("google", None))
-        if g.get("refresh_token"):
-            try:
-                urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/revoke", urllib.parse.urlencode({"token": g["refresh_token"]}).encode()), timeout=10).close()
-            except Exception:
-                pass
-    else:
-        _update(lambda c: c.__setitem__("caldav", [x for x in c.get("caldav") or [] if x["id"] != aid]))
+    _update(lambda c: c.__setitem__("caldav", [x for x in c.get("caldav") or [] if x["id"] != aid]))

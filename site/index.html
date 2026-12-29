@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locally AI: one app for all your AI models</title>
+<meta name="description" content="A free Linux app that finds the AI models on your computer, picks one for each job, and lets it use your calendar, mail, notes and files. Try it in the page.">
+<meta name="theme-color" content="#e6e8ec">
+<link rel="canonical" href="https://adityasah2004.github.io/Locally-AI/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Locally AI: one app for all your AI models">
+<meta property="og:description" content="It finds the models on your Linux computer, picks one for each job, and lets it use your calendar, mail, notes and files.">
+<meta property="og:url" content="https://adityasah2004.github.io/Locally-AI/">
+<meta property="og:image" content="https://adityasah2004.github.io/Locally-AI/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <a class="name" href="#top" id="top">Locally AI</a>
+  <nav aria-label="Main"><a href="#try">Demo</a><a href="#models">Models</a><a href="#work">Jobs and memory</a><a href="#makes">What they make</a><a href="#senses">Voice and pictures</a><a href="#compare">Compare</a><a href="#setup">Setup</a><a href="#download">Download</a></nav>
+</header>
+
+<main id="main">
+<section class="grid first" aria-label="Introduction">
+  <div class="tile cobalt hero">
+    <h1>One app for all your AI models</h1>
+    <div class="hero-text">
+      <p>Locally AI is a free desktop app for Linux. It finds the models on your computer, picks one for each job, and lets it use your calendar, mail, notes and files. You can talk to it, have it draw, and tell it what to remember.</p>
+      <p class="actions"><a class="button" href="#download">Download for Linux</a> <a class="plain" href="#try">Try the demo</a></p>
+    </div>
+    <button class="face" id="face" type="button" aria-label="The Locally AI mascot. Press to make it blink."><svg viewBox="0 0 100 92" aria-hidden="true"><rect x="0" y="0" width="100" height="92" rx="43"/><g id="eyes"><rect class="eye" x="28" y="26" width="13" height="27" rx="6.5"/><rect class="eye" x="59" y="26" width="13" height="27" rx="6.5"/></g></svg></button>
+  </div>
+  <div class="tile white runner" id="runner">
+    <h2>Give it a job</h2>
+    <div class="chips" role="group" aria-label="Jobs">
+      <button type="button" data-job="mail" aria-pressed="true">Reply to Meera</button><button type="button" data-job="code" aria-pressed="false">Fix my script</button><button type="button" data-job="photo" aria-pressed="false">Read a receipt</button><button type="button" data-job="puzzle" aria-pressed="false">Solve a puzzle</button><button type="button" data-job="brief" aria-pressed="false">Brief me at 8</button>
+    </div>
+    <ul class="dock" aria-label="Models on this computer"><li data-m="fast" class=on><i class="dot fast"></i><span>Qwen3.5 4B</span></li><li data-m="chat"><i class="dot chat"></i><span>Qwen3.5 9B</span></li><li data-m="think"><i class="dot think"></i><span>gpt-oss 20B</span></li><li data-m="code"><i class="dot code"></i><span>Qwen2.5 Coder 7B</span></li><li data-m="vision"><i class="dot vision"></i><span>Gemma 4 E4B</span></li></ul>
+    <p class="why" id="why">Auto picked Qwen3.5 4B for a quick everyday request.</p>
+    <ol class="trace" id="trace"><li>Searched your mail for Meera</li><li>Read "Lunch tomorrow?"</li><li>Wrote a reply</li></ol>
+    <div class="result" id="result" aria-live="polite"><p><b>To Meera</b></p><p>One o'clock works for me. Please bring the photos.</p></div>
+    <p class="fine">An example with made-up data. No AI runs on this page.</p>
+  </div>
+</section>
+
+<section id="try" class="block">
+  <div class="tile ink tour" id="tour">
+    <div class="tour-side">
+      <h2>Use it here</h2>
+      <p>This is the app's own interface with made-up people and events. No AI runs in it. It has written replies for the requests below.</p>
+      <div class="tabs" role="group" aria-label="Pages of the app" hidden>
+        <button type="button" class="play" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ps" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg><span>Pause</span></button>
+        <button type="button" class="tab" data-say="Ask anything. Under it: what's next, what's due and what's new." aria-pressed="true">Chat</button>
+        <button type="button" class="tab" data-say="A model reads the news on your topics and sums it up." aria-pressed="false">Overview</button>
+        <button type="button" class="tab" data-say="Events and to-dos, and dates found in your mail." aria-pressed="false">Calendar</button>
+        <button type="button" class="tab" data-say="Mail sorted by what needs you, with draft replies." aria-pressed="false">Inbox</button>
+        <button type="button" class="tab" data-say="Your notes, with search and tags." aria-pressed="false">Notes</button>
+        <button type="button" class="tab" data-say="Jobs that run by themselves, such as a morning briefing." aria-pressed="false">Scheduled</button>
+        <button type="button" class="tab" data-say="The models you have, what each is for and the space it takes." aria-pressed="false">Models</button>
+        <button type="button" class="tab" data-say="Connect services and files, one at a time." aria-pressed="false">Apps</button>
+      </div>
+    </div>
+    <div class="tour-main">
+      <div class="screen">
+        <img class="on" src="img/home.webp" srcset="img/home-1080.webp 1080w, img/home.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="The start page: a greeting, a box to type in, and cards with events, to-dos and news.">
+        <img loading="lazy" aria-hidden="true" src="img/overview.webp" srcset="img/overview-1080.webp 1080w, img/overview.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="The Overview page with a short summary of the news and a grid of stories.">
+        <img loading="lazy" aria-hidden="true" src="img/calendar.webp" srcset="img/calendar-1080.webp 1080w, img/calendar.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="A month in the calendar, with to-dos at the side.">
+        <img loading="lazy" aria-hidden="true" src="img/inbox.webp" srcset="img/inbox-1080.webp 1080w, img/inbox.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="The inbox: sorted messages on the left, an open message on the right.">
+        <img loading="lazy" aria-hidden="true" src="img/notes.webp" srcset="img/notes-1080.webp 1080w, img/notes.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="Coloured note cards about a garden, a trip and a recipe.">
+        <img loading="lazy" aria-hidden="true" src="img/scheduled.webp" srcset="img/scheduled-1080.webp 1080w, img/scheduled.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="Scheduled tasks for the week, with the result of a morning briefing.">
+        <img loading="lazy" aria-hidden="true" src="img/models.webp" srcset="img/models-1080.webp 1080w, img/models.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="A list of installed models with their use and size.">
+        <img loading="lazy" aria-hidden="true" src="img/apps.webp" srcset="img/apps-1080.webp 1080w, img/apps.webp 2160w" sizes="(min-width: 75rem) 75vw, 94vw" width="2160" height="1350" alt="A catalogue of apps that can be connected.">
+        <a class="button begin" id="begin" href="demo/index.html">Use the app</a>
+        <svg class="hand" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5v16.2l4.3-3.9 2.8 6.3 3-1.3-2.8-6.2h5.9z"/></svg>
+      </div>
+      <p class="say"><span id="say">Ask anything. Under it: what's next, what's due and what's new.</span> <a href="demo/index.html" id="whole">Open it full screen</a></p>
+      <div class="chips asks" role="group" aria-label="Requests to try"><button type="button" data-ask="1">Reply to Meera's email</button><button type="button" data-ask="2">Chart my steps and give me the average</button><button type="button" data-ask="3">What did I write down about the garden?</button><button type="button" data-ask="4">Remind me on Friday at 10 am</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="block">
+  <h2>Your models, in one list</h2>
+  <div class="grid">
+    <div class="tile white gather" id="gather">
+      <div class="tile-head"><h3>It finds the ones you have</h3><p>Ollama, LM Studio, Jan and GPT4All each keep models in their own folder. Locally AI runs the same files from where they are, so you don't store a second copy. Any GGUF model works, including community versions.</p></div>
+      <div class="piles" id="piles">
+        <div class="pile" data-from="Ollama"><h4>Ollama</h4><ul><li><i class="dot fast"></i><b>Qwen3.5 4B</b><span>2.7 GB</span></li><li><i class="dot chat"></i><b>Qwen3.5 9B</b><span>5.7 GB</span></li></ul></div>
+        <div class="pile" data-from="LM Studio"><h4>LM Studio</h4><ul><li><i class="dot code"></i><b>Qwen2.5 Coder 7B</b><span>4.7 GB</span></li><li><i class="dot think"></i><b>gpt-oss 20B</b><span>12 GB</span></li></ul></div>
+        <div class="pile" data-from="Jan"><h4>Jan</h4><ul><li><i class="dot vision"></i><b>Gemma 4 E4B</b><span>6.0 GB</span></li></ul></div>
+        <div class="pile" data-from="GPT4All"><h4>GPT4All</h4><ul><li><i class="dot fast"></i><b>Qwen3.5 2B</b><span>1.3 GB</span></li></ul></div>
+      </div>
+      <p class="row"><button type="button" class="button dark" id="find" hidden>Find my models</button><span id="found" role="status"></span></p>
+    </div>
+    <div class="tile ink fit" id="fit">
+      <h3>See what your computer can run</h3>
+      <label class="slide" for="vram"><span>Graphics memory</span><output id="vramOut" for="vram">4 GB</output></label>
+      <input type="range" id="vram" min="0" max="6" step="1" value="1">
+      <fieldset class="seg"><legend>Main memory</legend><label><input type="radio" name="ram" value="8"><span>8 GB</span></label><label><input type="radio" name="ram" value="16" checked><span>16 GB</span></label><label><input type="radio" name="ram" value="32"><span>32 GB</span></label><label><input type="radio" name="ram" value="64"><span>64 GB</span></label></fieldset>
+      <ul class="fits" id="fits"></ul>
+      <p class="fine">These are the ten models the setup guide offers, graded with the app's own formula. The grades are estimates.</p>
+    </div>
+    <div class="tile lilac duel" id="duel">
+      <div class="tile-head"><h3>Vote without seeing the names</h3><p>Two models answer the same question. Pick the better answer. Your votes rank your own models.</p></div>
+      <p class="ask">Explain inflation to a 12-year-old.</p>
+      <div class="answers">
+        <button type="button" data-pick="0"><b class="who">Model A</b><span>Imagine a samosa cost ₹10 last year and costs ₹12 now. It's the same samosa, but your money buys less of it. When most things get dearer like that, we call it inflation.</span></button>
+        <button type="button" data-pick="1"><b class="who">Model B</b><span>Inflation means prices go up over time. Last year, 1 kg of tomatoes cost ₹30. This year it costs ₹36. The tomatoes didn't change. Each rupee buys less.</span></button>
+      </div>
+      <p id="vote" role="status" class="fine">Press the answer you prefer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="work" class="block">
+  <h2>They do jobs, and remember you</h2>
+  <div class="grid">
+    <div class="tile mint day" id="day">
+      <div class="tile-head"><h3>Some jobs run on a schedule</h3><p>Describe a job in one sentence and say when. The computer has to be on. Drag through a day to see an example.</p></div>
+      <output class="clock" id="clock" for="hour">8:00</output>
+      <div class="track"><label class="hide" for="hour">Time of day</label><input type="range" id="hour" min="360" max="1320" step="15" value="480">
+        <ol class="events" id="events">
+          <li data-t="480"><b>8:00</b> <strong>Morning briefing</strong><span>Two events today, one bill due, and three stories on your topics.</span></li>
+          <li data-t="615"><b>10:15</b> <strong>A date in your mail</strong><span>The dentist wrote about Wednesday at 4. You can add it to the calendar with one press.</span></li>
+          <li data-t="840"><b>14:00</b> <strong>Reminder</strong><span>Call the electrician.</span></li>
+          <li data-t="1140"><b>19:00</b> <strong>Next week</strong><span>Five events, and Thursday has two at the same time.</span></li>
+        </ol></div>
+    </div>
+    <div class="tile white calc" id="calc">
+      <h3>They can run a small program</h3>
+      <p class="ask">How many days are there from 25 August 2026 to 9 December 2026?</p>
+      <label class="switch"><input type="checkbox" role="switch" id="tool" checked><span>Let it run a program</span></label>
+      <div class="answer" id="answer" aria-live="polite"><b>106</b><span>Right, in 5 seconds</span></div>
+      <p class="fine">Both answers are from <a href="#quiz">our quiz</a>. The model is the same.</p>
+    </div>
+    <div class="tile sun memory" id="memory">
+      <div><h3>They remember what you tell them</h3><p>Say "remember that I'm vegetarian" once, and later chats know it. You can read, change or delete every memory in Settings, or turn memory off.</p>
+      <div class="facts"><label class="switch"><input type="checkbox" role="switch" data-fact="0" checked><span>I'm vegetarian</span></label><label class="switch"><input type="checkbox" role="switch" data-fact="1"><span>I cook for two</span></label><label class="switch"><input type="checkbox" role="switch" data-fact="2"><span>I have 15 minutes in the evening</span></label></div></div>
+      <div class="told"><p class="ask">Suggest one dinner I can cook tonight, in one sentence.</p><p class="reply" id="reply" aria-live="polite">Since it is currently 10:34 pm and you are vegetarian, a suitable dinner you can cook tonight is a simple vegetable stir-fry with tofu.</p><p class="fine">Turn the memories on and off to compare. These are eight real answers from a 2.5 GB model, one for each combination.</p></div>
+    </div>
+    <p class="also">They also search your notes, collect news on topics you choose, follow skills you add, and use other apps through MCP connectors.</p>
+  </div>
+</section>
+
+<section id="makes" class="block">
+  <h2>They make things you can use</h2>
+  <div class="grid">
+    <div class="tile white loan" id="loan">
+      <h3>A calculator, inside the reply</h3>
+      <p class="ask">Make a small widget here with sliders for a loan's amount, interest rate and years. Show the monthly payment and the total interest in rupees.</p>
+      <iframe src="pages/loan-4b-app.html" sandbox="allow-scripts" loading="lazy" title="The loan calculator the model wrote"></iframe>
+      <p class="fine">Move the sliders. A 2.5 GB model wrote this in 30 seconds, and nobody edited it. The app runs it in a closed frame that can't reach the internet or your files.</p>
+    </div>
+    <figure class="tile mint rain" id="rain">
+      <h3>A chart from six numbers</h3>
+      <p class="ask">Chart this here as bars. Rain in Kochi in mm: June 650, July 690, August 430, September 270, October 290, November 160.</p>
+      <ul class="columns" aria-label="Rainfall in Kochi (mm)"><li><b>650</b><i style="--v:0.942"></i><span><abbr title="June">Jun</abbr></span></li><li><b>690</b><i style="--v:1.000"></i><span><abbr title="July">Jul</abbr></span></li><li><b>430</b><i style="--v:0.623"></i><span><abbr title="August">Aug</abbr></span></li><li><b>270</b><i style="--v:0.391"></i><span><abbr title="September">Sep</abbr></span></li><li><b>290</b><i style="--v:0.420"></i><span><abbr title="October">Oct</abbr></span></li><li><b>160</b><i style="--v:0.232"></i><span><abbr title="November">Nov</abbr></span></li></ul>
+      <figcaption class="fine">The model took 3 seconds. You can save a chart as a picture or open it beside the chat.</figcaption>
+    </figure>
+    <div class="tile cobalt beside" id="beside">
+      <div class="beside-text">
+        <h3>Sheets and documents open beside the chat</h3>
+        <p>Edit them yourself, or ask for a change. Each change the assistant makes is a new version, and you can go back to an older one.</p>
+        <div class="chips" role="group" aria-label="File"><button type="button" data-file="sheet" aria-pressed="true">Trip budget</button><button type="button" data-file="doc" aria-pressed="false">Moving checklist</button></div>
+        <p class="ask" id="file-ask" data-sheet="Make a budget sheet for a weekend trip in the canvas: train 1800, hotel 4200, food 2600, bus passes 400, museum 600. Add a total row with a formula." data-doc="Write a one-page moving house checklist in the canvas, with a table of tasks and when to do them.">Make a budget sheet for a weekend trip in the canvas: train 1800, hotel 4200, food 2600, bus passes 400, museum 600. Add a total row with a formula.</p>
+        <p class="fine" id="file-note" data-sheet="The model took 16 seconds. In the app you can download it for Excel, or as CSV or PDF." data-doc="The model took 22 seconds. In the app you can download it for Word, or as PDF or Markdown.">The model took 16 seconds. In the app you can download it for Excel, or as CSV or PDF.</p>
+      </div>
+      <div class="paper">
+        <div id="file-sheet"><h4>Weekend Trip Budget</h4>
+          <table class="cells"><thead><tr><td></td><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody><tr><th scope="row">1</th><td>Name</td><td>Expense</td><td>Amount</td></tr><tr><th scope="row">2</th><td>Train</td><td>Transport</td><td data-n>1800</td></tr><tr><th scope="row">3</th><td>Hotel</td><td>Accommodation</td><td data-n>4200</td></tr><tr><th scope="row">4</th><td>Food</td><td>Food &amp; Dining</td><td data-n>2600</td></tr><tr><th scope="row">5</th><td>Bus Passes</td><td>Transport</td><td data-n>400</td></tr><tr><th scope="row">6</th><td>Museum</td><td>Entertainment</td><td data-n>600</td></tr><tr><th scope="row">7</th><td>Total</td><td></td><td><output id="total">9,600</output></td></tr></tbody></table>
+          <p class="fine" id="sheet-hint">Cell C7 holds <code>=SUM(C2:C6)</code>.</p></div>
+        <div id="file-doc" class="doc" tabindex="0" role="region" aria-label="Moving checklist" hidden><h4>Moving House Checklist</h4><p>This one-page checklist outlines key tasks to complete during your move, grouped by timing. Adjust based on your specific move date and logistics.</p><h5>Pre-Move (1-2 Weeks Before)</h5><table><thead><tr><th scope=col>Task</th><th scope=col>When to Do</th></tr></thead><tbody><tr><td>Finalize moving date and time with movers</td><td>1 week before</td></tr><tr><td>Pack non-essential items (clothing, books, decor)</td><td>1 week before</td></tr><tr><td>Label boxes with contents and destination room</td><td>1 week before</td></tr><tr><td>Confirm packing materials (boxes, tape, bags)</td><td>1 week before</td></tr><tr><td>Notify utility providers of move date</td><td>1 week before</td></tr><tr><td>Cancel subscriptions not needed at new address</td><td>1 week before</td></tr></tbody></table><h5>Move Day (The Day of)</h5><table><thead><tr><th scope=col>Task</th><th scope=col>When to Do</th></tr></thead><tbody><tr><td>Confirm movers arrival time and location</td><td>30 minutes before</td></tr><tr><td>Load truck with packed items</td><td>1 hour before</td></tr><tr><td>Check and secure all items in truck</td><td>30 minutes before departure</td></tr><tr><td>Move belongings to new home</td><td>During move</td></tr><tr><td>Set up temporary utilities (if needed)</td><td>Immediately after arrival</td></tr></tbody></table><h5>Post-Move (First Week After)</h5><table><thead><tr><th scope=col>Task</th><th scope=col>When to Do</th></tr></thead><tbody><tr><td>Unpack essentials (bedding, kitchen items)</td><td>Day 1</td></tr><tr><td>Check all appliances and fixtures for damage</td><td>Day 1</td></tr><tr><td>Update address with banks, government agencies</td><td>Day 2</td></tr><tr><td>Organize mail and delivery services</td><td>Day 3</td></tr><tr><td>Clean and organize new home space</td><td>Day 4-7</td></tr></tbody></table><p><b>Tip:</b> Keep a moving journal to track progress and note any issues. Update it daily.</p></div>
+      </div>
+    </div>
+    <div class="tile lilac made" id="made">
+      <div class="tile-head"><h3>They build web pages</h3><p>We gave Qwen3 4B, a 2.5 GB model, six requests, once in Locally AI and once in a plain chat. In the app, the model writes the words and the app does the design. In a plain chat, the model has to write all the code.</p><p><button type="button" class="button dark" data-ask="0">Watch it build one in the demo</button></p></div>
+      <div class="made-pick"><div class="chips" id="subjects" role="group" aria-label="Request"><button type="button" data-b="books" aria-pressed="false">Bookshop</button><button type="button" data-b="dogs" aria-pressed="true">Dog grooming</button><button type="button" data-b="plants" aria-pressed="false">Plant nursery</button><button type="button" data-b="tailor" aria-pressed="false">Tailor</button><button type="button" data-b="maths" aria-pressed="false">Maths tutor</button><button type="button" data-b="quiz" aria-pressed="false">Quiz night</button></div>
+      <div class="chips" id="sizes" role="group" aria-label="Model"><button type="button" data-s="4b" aria-pressed="true">Qwen3 4B, 2.5 GB</button><button type="button" data-s="17b" aria-pressed="false">Qwen3 1.7B, 1.1 GB</button></div></div>
+      <blockquote id="request">Make a website for Muddy Paws, a dog grooming service in Baner, Pune. Bath and dry ₹600, full groom ₹1,400, nail trim ₹150. Monday to Saturday, 10 am to 6 pm. Phone 020 5550 0184.</blockquote>
+      <div class="pair">
+        <figure><a href="pages/dogs-4b-app.html" id="m-app"><img loading="lazy" src="img/pages/dogs-4b-app.webp" width="1000" height="625" alt="The page made in Locally AI"></a><figcaption><b>In Locally AI</b> <span id="t-app">16 seconds</span></figcaption></figure>
+        <figure><a href="pages/dogs-4b-plain.html" id="m-plain"><img loading="lazy" src="img/pages/dogs-4b-plain.webp" width="1000" height="625" alt="The page made in a plain chat"></a><figcaption><b>Same model, plain chat</b> <span id="t-plain">26 seconds</span></figcaption></figure>
+      </div>
+      <p class="fine">Select a page to open it. Nobody edited them. Both ways kept the facts equally well: 51 of 51 with the larger model and 49 of 51 with the smaller one. Three of the 12 plain pages had an address, phone number or email that nobody gave. The app removes those. The smaller model still adds filler, such as a cart that doesn't exist, so read a page before you publish it. Both models are community versions with most refusals removed. We ran this on 29 December 2026 on a laptop with a 4 GB graphics card.</p>
+      <script type="application/json" id="made-data">{"q": {"books": "Make a website for Paper Boat Books, a second-hand bookshop in Fort, Mumbai. Novels from ₹100, children's books ₹60, rare books ₹900. Open 11 am to 8 pm, closed on Sundays. Phone 022 5550 0119.", "dogs": "Make a website for Muddy Paws, a dog grooming service in Baner, Pune. Bath and dry ₹600, full groom ₹1,400, nail trim ₹150. Monday to Saturday, 10 am to 6 pm. Phone 020 5550 0184.", "plants": "Make a website for Green Corner, a plant nursery in Salt Lake, Kolkata. Tulsi ₹40, money plant ₹120, snake plant ₹250, terracotta pot ₹90. Open 8 am to 5 pm every day.", "tailor": "Make a website for Stitch in Time, a tailor in Karol Bagh, Delhi. Shirt ₹550, trousers ₹650, blouse ₹700, alterations ₹120. Open 10 am to 9 pm, closed on Tuesdays. Phone 011 5550 0163.", "maths": "Make a website for my maths tutoring, Sum Total. Classes 8 to 12, online and in Aundh, Pune. ₹500 per hour, first lesson free. Phone 020 5550 0127.", "quiz": "Make a website for the Sunday Quiz Night at Cafe Lantern in Panaji on 14 March 2027. Starts at 6 pm. Teams of four. Entry ₹200 per team. First prize ₹5,000."}, "t": {"books-17b-app": 10, "dogs-17b-app": 8, "plants-17b-app": 8, "tailor-17b-app": 11, "maths-17b-app": 9, "quiz-17b-app": 10, "books-4b-app": 18, "dogs-4b-app": 16, "plants-4b-app": 14, "tailor-4b-app": 14, "maths-4b-app": 12, "quiz-4b-app": 15, "books-17b-plain": 11, "dogs-17b-plain": 13, "plants-17b-plain": 12, "tailor-17b-plain": 12, "maths-17b-plain": 12, "quiz-17b-plain": 15, "books-4b-plain": 27, "dogs-4b-plain": 26, "plants-4b-plain": 32, "tailor-4b-plain": 28, "maths-4b-plain": 30, "quiz-4b-plain": 33}}</script>
+    </div>
+  </div>
+</section>
+
+<section id="senses" class="block">
+  <h2>They draw, talk and listen</h2>
+  <div class="grid">
+    <figure class="tile ink draw" id="draw">
+      <img src="img/made/boat.webp" id="drawn" width="896" height="640" loading="lazy" alt="A paper boat on a wet street, with its reflection in a puddle">
+      <figcaption><h3>They make pictures</h3><p id="prompt">A small paper boat floating on a rain puddle in a quiet street, early morning light, reflections, photograph</p>
+      <div class="chips" role="group" aria-label="Pictures"><button type="button" data-pic="boat" aria-pressed="true">Photo</button><button type="button" data-pic="tea" aria-pressed="false">Watercolour</button><button type="button" data-pic="poster" aria-pressed="false">Poster</button><button type="button" data-pic="fox" aria-pressed="false">Clay model</button></div>
+      <p class="fine">Each is the first try at that request. On a 4 GB card they took 113 to 186 seconds. Picture making is an optional download of 6 GB.</p></figcaption>
+    </figure>
+    <div class="tile cobalt voice" id="voice">
+      <h3>They read answers aloud</h3>
+      <div class="player"><button type="button" class="listen" id="listen" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M8 5l11 7-11 7z"/><path class="halt" d="M8 5v14M16 5v14"/></svg></button><div class="wave" id="wave" aria-hidden="true"></div></div>
+      <p class="spoken" id="spoken" lang="en">Your train leaves at ten past six. Pack the blue folder, and call Meera before you go.</p>
+      <div class="chips" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="hi" aria-pressed="false">Hindi</button></div>
+      <h3>And type what you say</h3>
+      <p>We played that recording to voice typing. It wrote:</p>
+      <p class="heard" id="heard" lang="en">Your train leaves at 10 past 6. Pack the blue folder and call Mira before you go.</p>
+      <p class="fine">Both run on your computer, so your voice isn't sent anywhere. The small speech model makes mistakes, mostly with names and Hindi. Extra voices add Bengali, Tamil, Telugu and six other languages.</p>
+    </div>
+  </div>
+  <audio id="clip" preload="none" src="sound/en.mp3"></audio>
+  <script type="application/json" id="senses-data">{"voice": {"en": {"text": "Your train leaves at ten past six. Pack the blue folder, and call Meera before you go.", "heard": "Your train leaves at 10 past 6. Pack the blue folder and call Mira before you go.", "peaks": [0.36, 0.92, 0.34, 0.56, 0.45, 0.58, 0.63, 0.8, 0.72, 0.62, 0.3, 0.45, 0.5, 0.36, 0.73, 0.29, 0.37, 0.53, 0.21, 0.23, 0.26, 0.06, 0.06, 0.06, 0.06, 0.17, 1.0, 0.41, 0.84, 0.46, 0.75, 0.53, 0.93, 0.53, 0.42, 0.37, 0.13, 0.06, 0.75, 0.67, 0.71, 0.66, 0.72, 0.56, 0.94, 0.82, 0.61, 0.76, 0.47, 0.54, 0.72, 0.47, 0.24, 0.06, 0.06, 0.06]}, "hi": {"text": "आपकी ट्रेन छह बजकर दस मिनट पर है। नीली फ़ाइल साथ रख लीजिए।", "heard": "आपकी ट्रेन श्यहब बजकर दस मिनट पर है, नीली फाँल साथ रखलीजे.", "peaks": [0.82, 0.67, 0.27, 0.51, 0.87, 0.25, 1.0, 0.77, 0.7, 0.34, 0.43, 0.4, 0.43, 0.06, 0.52, 0.82, 0.33, 0.59, 0.56, 0.36, 0.69, 0.55, 0.27, 0.63, 0.6, 0.42, 0.06, 0.62, 0.6, 0.35, 0.43, 0.23, 0.06, 0.06, 0.49, 0.97, 0.89, 0.66, 0.67, 0.06, 0.65, 0.39, 0.55, 0.28, 0.46, 0.41, 0.11, 0.6, 0.69, 0.14, 0.45, 0.63, 0.29, 0.59, 0.48, 0.06]}}, "pictures": {"boat": {"prompt": "A small paper boat floating on a rain puddle in a quiet street, early morning light, reflections, photograph", "secs": 113}, "tea": {"prompt": "Watercolour painting of a hill town above terraced tea gardens, soft mist, loose brushwork", "secs": 173}, "poster": {"prompt": "A bold flat poster of a round loaf of bread, with the words \"OPEN SUNDAY\" in large letters, two colours", "secs": 185}, "fox": {"prompt": "A sleepy clay fox reading a tiny book under a lamp, stop-motion style, warm light", "secs": 186}}, "answers": {"000": "I don't know what you've already cooked, but if you're looking for a simple and delicious option, you could try making a baked chicken dish with vegetables, which is both satisfying and easy to prepare.", "001": "I suggest you cook a simple and quick meal, such as a stir-fry with vegetables and chicken, which can be prepared in a short time and is both healthy and delicious.", "010": "I suggest you cook a simple and delicious stir-fry with your favorite vegetables and a lean cut of meat, which will be perfect for a quick and satisfying dinner.", "011": "I suggest you cook a simple and quick dish like stir-fried vegetables with tofu, which can be prepared in a short time and is healthy for two people.", "100": "Since it is currently 10:34 pm and you are vegetarian, a suitable dinner you can cook tonight is a simple vegetable stir-fry with tofu.", "101": "I will suggest a dinner recipe for you. Since you have 15 minutes to cook, a quick and easy vegetarian option would be \"Vegetable Stir-Fry with Tofu.\" This dish is not only healthy but also quick to prepare, making it perfect for your time constraint. You can use fresh vegetables and a piece of tofu, which you can cook in a pan with some soy sauce and garlic for a delicious meal. Enjoy your dinner!", "110": "I suggest you cook a vegetarian stir-fry with tofu, broccoli, and bell peppers, which is a quick and healthy option for two people.", "111": "I will suggest a dinner recipe for you. Since you are vegetarian and have 15 minutes to cook, I recommend you try a quick vegetable stir-fry with tofu. This dish is healthy, easy to prepare, and can be ready in under 15 minutes. You can add your favorite vegetables and season the tofu with soy sauce, garlic, and ginger for extra flavor. Enjoy your meal!"}}</script>
+</section>
+
+<section id="compare" class="block">
+  <h2>How it compares</h2>
+  <p class="intro">We ran the quiz and the speed test on 29 December 2026, on a laptop with a 4 GB NVIDIA card and 16 GB of memory. Your numbers will differ.</p>
+  <div class="grid">
+    <figure class="tile white quiz" id="quiz">
+      <h3>59 of 60 right with tools, 51 without</h3>
+      <p>We gave the same 2.5 GB model 60 questions that have one right answer. In Locally AI it could run a small program, and took about 4 seconds for each. In Ollama's plain chat it took about 16.</p>
+      <div class="legend" aria-hidden="true"><span><i class="us"></i>In Locally AI</span><span><i class="them"></i>Plain chat in Ollama</span></div>
+      <ul class="bars"><li><span>Percentages</span><span class="lines" role="img" aria-label="In Locally AI 9, in a plain chat 8"><span class="line"><i class="bar1 us" style="--v:90.0"></i><b>9</b></span><span class="line"><i class="bar1 them" style="--v:80.0"></i><b>8</b></span></span></li><li><span>Splitting a bill</span><span class="lines" role="img" aria-label="In Locally AI 10, in a plain chat 10"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>10</b></span><span class="line"><i class="bar1 them" style="--v:100.0"></i><b>10</b></span></span></li><li><span>Days of the week</span><span class="lines" role="img" aria-label="In Locally AI 10, in a plain chat 7"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>10</b></span><span class="line"><i class="bar1 them" style="--v:70.0"></i><b>7</b></span></span></li><li><span>Counting letters</span><span class="lines" role="img" aria-label="In Locally AI 10, in a plain chat 10"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>10</b></span><span class="line"><i class="bar1 them" style="--v:100.0"></i><b>10</b></span></span></li><li><span>Averages</span><span class="lines" role="img" aria-label="In Locally AI 10, in a plain chat 10"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>10</b></span><span class="line"><i class="bar1 them" style="--v:100.0"></i><b>10</b></span></span></li><li><span>Days between dates</span><span class="lines" role="img" aria-label="In Locally AI 10, in a plain chat 6"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>10</b></span><span class="line"><i class="bar1 them" style="--v:60.0"></i><b>6</b></span></span></li></ul>
+      <figcaption>Right answers out of 10 of each kind. Sums, dates and counting suit a small program, so this shows what the tools add. It doesn't show a cleverer model. <details><summary>How we ran it</summary><p>A program made the questions with a fixed seed, and we asked each one once. Both used the same file, Qwen3-4B-abliterated.Q4_K_M.gguf, with its thinking mode off in Ollama. It is a community version of Qwen3 4B with most refusals removed. We haven't run the quiz on the original. For days between dates we accepted the count with or without both end days. You can read <a href="https://github.com/Adityasah2004/Locally-AI/tree/main/site/make/benchmark">the questions and every answer</a>.</p></details></figcaption>
+    </figure>
+    <figure class="tile white pace">
+      <h3>34 tokens a second, against 24</h3>
+      <ul class="bars small-bars"><li><span>Locally AI</span><span class="lines"><span class="line"><i class="bar1 us" style="--v:100.0"></i><b>34</b></span></span></li><li><span>Ollama</span><span class="lines"><span class="line"><i class="bar1 them" style="--v:69.8"></i><b>24</b></span></span></li></ul>
+      <figcaption>The average of 8 stories of 300 tokens, with the same model file and the same 8,192-token memory, against Ollama 0.40.26. This card can't hold the whole model and its memory. Locally AI stores that memory in a smaller form, so more of the work stays on the card. Expect a smaller difference on a bigger card.</figcaption>
+    </figure>
+    <figure class="tile white size">
+      <h3>A 189 MB download</h3>
+      <ul class="bars small-bars"><li><span>Locally AI</span><span class="lines"><span class="line"><i class="bar1 us" style="--v:10.8"></i><b>189</b></span></span></li><li><span>Jan</span><span class="lines"><span class="line"><i class="bar1 them" style="--v:40.5"></i><b>712</b></span></span></li><li><span>AnythingLLM</span><span class="lines"><span class="line"><i class="bar1 them" style="--v:54.6"></i><b>959</b></span></span></li><li><span>LM Studio</span><span class="lines"><span class="line"><i class="bar1 them" style="--v:65.2"></i><b>1,146</b></span></span></li><li><span>Ollama</span><span class="lines"><span class="line"><i class="bar1 them" style="--v:100.0"></i><b>1,757</b></span></span></li></ul>
+      <figcaption>Linux downloads in MB on 29 December 2026, before the first model. Some of the others include more parts. Open WebUI isn't shown, because its 147 MB installer fetches most of the program later and <a href="https://github.com/open-webui/desktop">asks for 5 GB of disk</a>.</figcaption>
+    </figure>
+    <div class="tile white versus" id="versus">
+      <h3>Choose what you need</h3>
+      <div class="chips" id="needs" role="group" aria-label="What you need" hidden></div>
+      <p id="verdict" role="status">Every one of these apps is good at something. The table shows what we found in each.</p>
+      <div class="wide" tabindex="0" role="region" aria-label="Feature comparison">
+      <table>
+        <thead><tr><td></td><th scope="col">Locally AI</th><th scope="col">LM Studio with Bionic</th><th scope="col">Jan</th><th scope="col">Open WebUI</th><th scope="col">AnythingLLM</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Compare models without seeing their names</th><td data-h="y">Yes, with your own ranking</td><td data-h="y"><a href="https://lmstudio.ai/docs/app/basics/chat">Two chats side by side</a></td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.openwebui.com/features/">Yes, with a ranking</a></td><td class="no" data-h="n">Not found</td></tr>
+          <tr><th scope="row">Picks the model for you</th><td data-h="y">Yes</td><td class="no" data-h="n">Not found</td><td class="no" data-h="n">Not found</td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.anythingllm.com/model-router/overview">Yes, by rules you write</a></td></tr>
+          <tr><th scope="row">Calendar</th><td data-h="y">Its own, and yours</td><td data-h="y"><a href="https://lmstudio.ai/changelog/bionic">Google Calendar</a></td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.openwebui.com/features/calendar.md">Its own</a></td><td data-h="y">Google Calendar</td></tr>
+          <tr><th scope="row">Mail</th><td data-h="y">Gmail and other mailboxes</td><td data-h="y"><a href="https://lmstudio.ai/changelog/bionic">Gmail</a></td><td class="no" data-h="n">Not found</td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.anythingllm.com/agent/usage/gmail-agent">Gmail</a></td></tr>
+          <tr><th scope="row">Notes</th><td data-h="y">Yes</td><td class="no" data-h="n">Not found</td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.openwebui.com/features/">Yes</a></td><td class="no" data-h="n">Not found</td></tr>
+          <tr><th scope="row">Jobs on a schedule</th><td data-h="y">Yes</td><td class="no" data-h="n">Not found</td><td class="no" data-h="n">Not found</td><td data-h="y"><a href="https://docs.openwebui.com/features/">Yes</a></td><td data-h="y"><a href="https://docs.anythingllm.com/scheduled-jobs/overview">Yes</a></td></tr>
+          <tr><th scope="row">Asks before it acts</th><td data-h="y">Yes. Always before it sends mail</td><td data-h="y"><a href="https://lmstudio.ai/blog/lmstudio-v0.3.17">Yes</a></td><td data-h="y"><a href="https://docs.jan.ai/desktop/integrations/mcp-servers">Yes, can be turned off</a></td><td data-h="p"><a href="https://openwebui.com/blog/v0-11-1-the-model-learns-to-stop-and-ask">Experimental, off at first</a></td><td data-h="p"><a href="https://docs.anythingllm.com/changelog/v1.20.0">For mail</a></td></tr>
+          <tr><th scope="row">Windows and Mac</th><td class="no" data-h="n">No, Linux only</td><td data-h="y">Yes</td><td data-h="y"><a href="https://jan.ai/desktop/">Yes</a></td><td data-h="y"><a href="https://github.com/open-webui/desktop">Yes</a></td><td data-h="y">Yes</td></tr>
+          <tr><th scope="row">Several people on one server</th><td class="no" data-h="n">No</td><td class="no" data-h="u">Not checked</td><td class="no" data-h="u">Not checked</td><td data-h="y"><a href="https://docs.openwebui.com/features/">Yes</a></td><td data-h="y"><a href="https://docs.anythingllm.com/model-router/overview">Yes</a></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="fine">"Not found" means we didn't see it in their documentation on 29 December 2026. These apps change quickly and we may have missed something. <a href="https://github.com/Adityasah2004/Locally-AI/issues">Tell us</a> and we'll correct it.</p>
+    </div>
+    <div class="tile mint other">
+      <h3>When to choose another app</h3>
+      <ul>
+        <li><b>You use Windows or a Mac.</b> The other four run there.</li>
+        <li><b>You want help with a code project.</b> LM Studio made <a href="https://lmstudio.ai/docs/bionic">Bionic</a> for that.</li>
+        <li><b>You're setting it up for a team.</b> Open WebUI runs on a shared server.</li>
+      </ul>
+    </div>
+    <div class="tile lilac limits">
+      <h3>What it does badly</h3>
+      <ul>
+        <li>A model on a laptop makes more mistakes than the largest ones run by AI companies. Check anything that matters.</li>
+        <li>On a 4 GB card a small model writes about 30 tokens a second, roughly 20 words. A model twice the size writes about 8.</li>
+        <li>This is version 0.1.0. We tried it with an NVIDIA card and with no graphics card. Nobody has tested AMD or Intel cards yet.</li>
+        <li>Small models draw poor diagrams. Charts, sheets and calculators come out better.</li>
+        <li>It doesn't update itself.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="block">
+  <div class="tile ink leaves" id="leaves">
+    <div class="tile-head"><h2>What leaves your computer</h2><p>The app keeps chats, notes and files in a folder on your disk. It has no account, usage statistics or crash reports. Switch on the features you would use, and see what each one sends.</p></div>
+    <div class="switches">
+      <label class="switch"><input type="checkbox" role="switch" data-to="Search engines, and the pages they find" data-what="Search words taken from your question" checked><span>Web search and fact checks</span></label>
+      <label class="switch"><input type="checkbox" role="switch" data-to="News sites, GitHub and others you choose" data-what="Your topics"><span>News</span></label>
+      <label class="switch"><input type="checkbox" role="switch" data-to="Your own mail and calendar provider" data-what="Your sign-in, and what you read, send or change"><span>Mail and calendar</span></label>
+      <label class="switch"><input type="checkbox" role="switch" data-to="The app you connected" data-what="What the assistant uses it for"><span>Other apps</span></label>
+      <label class="switch"><input type="checkbox" role="switch" data-to="GitHub and Hugging Face" data-what="Which file you're downloading"><span>Downloading models</span></label>
+    </div>
+    <div class="sent" aria-live="polite"><ul id="sent"><li><b>Search engines, and the pages they find</b><span>Search words taken from your question</span></li></ul></div>
+    <p class="fine">Fact checks are on when you start, so a factual question can lead to a web search. You can turn that off in Settings, under Privacy. The assistant always shows you a mail and waits for you to press Send.</p>
+  </div>
+</section>
+
+<section id="setup" class="block">
+  <div class="setup-head"><h2>Setup takes seven screens</h2><p>Nothing downloads until you agree. If you close the guide, it opens at the same screen next time.</p>
+  <p class="arrows"><button type="button" id="prev" aria-label="Previous screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="next" aria-label="Next screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></p></div>
+  <ol class="steps" id="steps" tabindex="0" aria-label="The seven setup screens"><li><b>1</b><h3>Welcome</h3><p>What the app does, and what the guide is about to do.</p></li><li><b>2</b><h3>Parts</h3><p>Every part it installs, with its size, its source and the reason. The two required parts are a 64 MB download. You choose the folder for models here.</p></li><li><b>3</b><h3>Your computer</h3><p>It checks the graphics card, memory and free space.</p></li><li><b>4</b><h3>Your models</h3><p>It suggests models that fit your hardware. It also lists the ones you already have, and uses them from the folder they are in.</p></li><li><b>5</b><h3>News</h3><p>Pick topics to follow, or skip this.</p></li><li><b>6</b><h3>Mail and calendar</h3><p>Connect Gmail or another mailbox with an app password. You can skip this and do it later in Settings.</p></li><li><b>7</b><h3>Terms</h3><p>A short version, the full text and the privacy notice. Models finish downloading in the background after this.</p></li></ol>
+</section>
+
+<section id="download" class="block">
+  <div class="grid">
+    <div class="tile cobalt get">
+      <h2>Download</h2>
+      <p>Version 0.1.0, for 64-bit Ubuntu 22.04, Debian 12, Fedora 36 or anything newer.</p>
+      <div class="files">
+        <div class="file"><h3>Ubuntu, Debian, Mint</h3><a class="button" href="https://github.com/Adityasah2004/Locally-AI/releases/download/v0.1.0/locally-ai_0.1.0_amd64.deb">Download .deb, 100 MB</a><p>Open the file to install it, or in a terminal:</p>
+          <div class="cmd"><pre tabindex="0"><code>sudo apt install ./locally-ai_0.1.0_amd64.deb</code></pre></div></div>
+        <div class="file"><h3>Fedora and everything else</h3><a class="button" href="https://github.com/Adityasah2004/Locally-AI/releases/download/v0.1.0/Locally-AI-0.1.0-x86_64.AppImage">Download AppImage, 125 MB</a><p>Allow it to run, then open it:</p>
+          <div class="cmd"><pre tabindex="0"><code>chmod +x Locally-AI-0.1.0-x86_64.AppImage
+./Locally-AI-0.1.0-x86_64.AppImage</code></pre></div></div>
+      </div>
+    </div>
+    <div class="tile white after">
+      <h3>If it doesn't start</h3><p>If it says FUSE is missing, install <code>fuse-libs</code> on Fedora or <code>libfuse2</code> elsewhere.</p>
+      <h3>Check the file</h3><p>Save <a href="https://github.com/Adityasah2004/Locally-AI/releases/download/v0.1.0/SHA256SUMS">SHA256SUMS</a> in the same folder, then run <code>sha256sum -c SHA256SUMS --ignore-missing</code></p>
+      <h3>Remove it</h3><p>Uninstall the app or delete the AppImage, then delete <code>~/.local/share/locally-ai</code>. That folder holds your chats and notes, so copy out what you want first.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer><p>Locally AI, under the <a href="https://github.com/Adityasah2004/Locally-AI/blob/main/LICENSE">MIT licence</a>. <a href="https://github.com/Adityasah2004/Locally-AI">Code on GitHub</a>. <a href="https://github.com/Adityasah2004/Locally-AI/issues">Report a problem</a>.</p><p>This page has no trackers and loads nothing from other sites.</p></footer>
+<script src="face.js"></script>
+<script src="tour.js"></script>
+<script src="tiles.js"></script>
+</body>
+</html>

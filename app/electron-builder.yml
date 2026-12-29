@@ -1,0 +1,21 @@
+appId: io.github.locallyai.LocallyAI
+productName: Locally AI
+directories: {output: ../../.cache/locally-ai-dist, buildResources: build}
+files: [main.js, parts.js, preload.js, page.js, parts.json, setup/**]
+extraResources:
+  - {from: ../tools, to: tools, filter: ["*.py", "locks/*"]}
+  - {from: ../ui, to: ui}
+electronLanguages: [en-US]
+linux:
+  target: [AppImage, deb]
+  executableName: locally-ai
+  category: Utility
+  icon: build/icons
+  syncDesktopName: true
+  synopsis: Private AI that runs on your own computer
+  desktop: {entry: {Name: Locally AI, Comment: Private AI that runs on your own computer, StartupWMClass: locally-ai, Keywords: "AI;chat;assistant;local;private;"}}
+appImage: {artifactName: "Locally-AI-${version}-x86_64.AppImage"}
+deb:
+  artifactName: "locally-ai_${version}_amd64.deb"
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libgomp1, libssl3, zlib1g, "libasound2 | libasound2t64", libgbm1, libdrm2, libxkbcommon0]
+  recommends: [libvulkan1, mesa-vulkan-drivers]

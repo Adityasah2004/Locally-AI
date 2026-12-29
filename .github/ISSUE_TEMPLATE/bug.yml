@@ -1,0 +1,22 @@
+name: Something doesn't work
+description: Report a problem with the app or the website
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: What happened, description: "What did you do, what did you expect, and what happened instead?"}
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Version and file, placeholder: "0.1.0, AppImage"}
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes: {label: Linux distribution, placeholder: "Ubuntu 24.04"}
+    validations: {required: true}
+  - type: input
+    id: hardware
+    attributes: {label: Memory and graphics card, placeholder: "16 GB, NVIDIA with 4 GB"}
+  - type: textarea
+    id: log
+    attributes: {label: Log, description: "Settings, Logs. Remove anything private before you paste it.", render: text}

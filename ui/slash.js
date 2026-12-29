@@ -3,11 +3,11 @@
 const slug = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
 const SLASH_TOOLS = [
   ["web", "Search the web", "Looks things up online and reads the pages", ["web_search", "open_url"], "web_search"], ["calendar", "Calendar, to-dos and notes", "See or add plans, reminders and notes", ["planner_view", "planner_add", "notes_search"], "planner"],
-  ["email", "Email", "Search, read and draft mail", () => groupTools("gmail"), "gmail"], ["browser", "Browser", "Opens and uses a website for you", () => groupTools("browser"), "browser"], ["image", "Make an image", "Draws a picture on this laptop", ["generate_image"], "generate_image"],
-  ["video", "Make a video", "A short clip on this laptop, slow", ["generate_video"], "generate_video"], ["canvas", "Canvas", "Writes a document or sheet beside the chat", ["canvas"], "canvas"], ["calculator", "Calculator", "Exact arithmetic", ["calculator"], "calculator"], ["remember", "Remember", "Saves a fact about you", ["remember"], "remember"],
+  ["email", "Email", "Search, read and draft mail", () => groupTools("gmail"), "gmail"], ["browser", "Browser", "Opens and uses a website for you", () => groupTools("browser"), "browser"], ["image", "Make an image", "Draws a picture on this computer", ["generate_image"], "generate_image"],
+  ["video", "Make a video", "A short clip on this computer, slow", ["generate_video"], "generate_video"], ["canvas", "Canvas", "Writes a document or sheet beside the chat", ["canvas"], "canvas"], ["calculator", "Calculator", "Exact arithmetic", ["calculator"], "calculator"], ["remember", "Remember", "Saves a fact about you", ["remember"], "remember"],
 ];
 const slashMenu = el("div", "menu"); slashMenu.id = "slashMenu"; slashMenu.setAttribute("role", "listbox"); slashMenu.setAttribute("aria-label", "Skills, apps and tools"); document.body.appendChild(slashMenu);
-const useRow = el("div", "use-row"); useRow.id = "useRow"; $("input").before(useRow);
+const useRow = el("div", "use-row"); useRow.id = "useRow"; $("compLine").before(useRow);
 let slashAt = -1, slashSel = 0, slashList = [], slashOff = "";
 
 function slashItems() {
@@ -16,7 +16,8 @@ function slashItems() {
     const on = sv.tools.filter(t => t.on !== false); l.push({ group: "Apps", cmd: slug(sv.name), name: sv.name, desc: sv.running ? `${on.length} tool${on.length === 1 ? "" : "s"}` : "Not running", logo: sv.logo, app: { name: sv.name, server: sv.id }, off: !sv.running });
     for (const t of on) if (sv.running) l.push({ group: "Apps", deep: true, cmd: `${slug(sv.name)}-${slug(t.name)}`, name: `${sv.name}: ${t.name.replace(/[_-]+/g, " ")}`, desc: t.description, logo: sv.logo, app: { name: `${sv.name}: ${t.name.replace(/[_-]+/g, " ")}`, server: sv.id, tool: t.name } });
   }
-  for (const [cmd, name, desc, tools, ic] of SLASH_TOOLS) l.push({ group: "Tools", cmd, name, desc, icon: STEP_ICON[ic] || (TOOL_GROUPS[ic] || {}).icon || "", app: { name, tools: typeof tools === "function" ? tools() : tools } });
+  for (const [cmd, name, desc, tools, ic] of SLASH_TOOLS) if ((typeof tools === "function" ? tools() : tools).every(usable)) l.push({ group: "Tools", cmd, name, desc, icon: STEP_ICON[ic] || (TOOL_GROUPS[ic] || {}).icon || "", app: { name, tools: typeof tools === "function" ? tools() : tools } });
+  l.push({ group: "Tools", cmd: "think", name: "Think harder", desc: "Works it out step by step before answering, slower", icon: '<svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>', app: { name: "Think harder", think: true, tools: [] } });
   for (const s of customSkills()) l.push({ group: "Skills", cmd: slug(s.name), name: s.name, desc: s.text, src: "Yours", skill: { id: s.id, name: s.name } });
   for (const s of laptopSkills) l.push({ group: "Skills", cmd: slug(s.name), name: s.name, desc: s.description, src: s.source === "Imported" ? "Added" : s.source, skill: { id: "l:" + s.id, name: s.name }, deep: hidden.includes(s.source) });
   for (const s of BUILTIN_SKILLS) l.push({ group: "Skills", cmd: slug(s.name), name: s.name, desc: s.desc, src: "Built in", skill: { id: s.id, name: s.name } });

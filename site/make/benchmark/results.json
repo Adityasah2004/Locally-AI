@@ -1,0 +1,1035 @@
+{
+ "date": "2026-12-29",
+ "computer": "laptop, 4 GB NVIDIA graphics card, 16 GB memory, Fedora 44",
+ "model": "Qwen3-4B-abliterated.Q4_K_M.gguf",
+ "ollama": "0.40.26",
+ "tokens_a_second": {
+  "locally_ai": [
+   34.4,
+   32.3,
+   30.4,
+   30.2,
+   36.6,
+   36.5,
+   36.4,
+   36.2
+  ],
+  "ollama": [
+   24.0,
+   23.5,
+   24.1,
+   24.0,
+   24.0,
+   23.4,
+   23.9,
+   23.7
+  ]
+ },
+ "questions": [
+  {
+   "question": "What is 25% of 4096?",
+   "right_answer": 1024.0,
+   "locally_ai": {
+    "right": true,
+    "seconds": 12.1,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "The result of calculating 25% of 4096 is 1024. Therefore, the answer is 1024."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 12.0,
+    "answer": "To find **25% of 4096**, we can use the fact that:\n\n$$\n25\\% = \\frac{25}{100} = \\frac{1}{4}\n$$\n\nSo,\n\n$$\n25\\% \\text{ of } 4096 = \\frac{4096}{4}\n$$\n\nNow, divide:\n\n$$\n\\frac{4096}{4} = 1024\n$$\n\n### Final Answer:\n$$\n\\boxed{1024}\n$$"
+   }
+  },
+  {
+   "question": "A bill of 8556 rupees plus a 8% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 2310,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.6,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **2310 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 12.0,
+    "answer": "We are given:\n\n- **Bill amount**: 8556 rupees  \n- **Tip percentage**: 8%  \n- **Number of people**: 4  \n\n### Step 1: Calculate the tip amount  \nTip = 8% of 8556  \n$$\n\\text{Tip} = 0.08 \\times 8556 = 684.48 \\text{ rupees}\n$$\n\n### Step 2: Add the tip to the bill  \n$$\n\\text{Total amount} = 8556 + 684.48 = 9240.48 \\text{ rupees}\n$$\n\n### Step 3: Split the total amount among 4 people  \n$$\n\\text{Each person pays} = \\frac{9240.48}{4} = 2310.12 \\text{ rupees}\n$$\n\n### Step 4: Round to the nearest rupee  \n$$\n\\text{Each person pays} \\approx \\boxed{2310} \\text{ rupees}\n$$\n\n### ✅ Final Answer: **2310 rupees**"
+   }
+  },
+  {
+   "question": "What day of the week is 19 November 2037?",
+   "right_answer": "Thursday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.9,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The day of the week for 19 November 2037 is Thursday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 41.0,
+    "answer": "To determine what day of the week November 19, 2037 falls on, we can use a **date calculation algorithm** or a **calendar lookup tool**.\n\n### Step-by-step approach:\n\nWe can use **Zeller's Congruence**, a well-known algorithm for calculating the day of the week for any given date.\n\n---\n\n### Zeller's Congruence Formula:\n\nFor the Gregorian calendar:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + k + \\left\\lfloor \\frac{k}{4} \\right\\rfloor + \\left\\lfloor \\frac{j}{4} \\right\\rfloor - 2j \\right) \\mod 7\n$$\n\nWhere:\n\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month\n- $ m $ is the month (3 = March, 4 = April, ..., 14 = February)\n- $ k $ is the year of the century (year % 100)\n- $ j $ is the zero-based century (floor(year / 100))\n\n---\n\n### Applying the formula for **November 19, 2037**\n\nFirst, adjust the month and year for January and February:\n\n- Since November is not January or February, we keep the month and year as is.\n- $ q = 19 $\n- $ m = 11 $\n- $ \\text{year} = 2037 $\n- $ k = 2037 \\mod 100 = 37 $\n- $ j = \\left\\lfloor \\frac{2037}{100} \\right\\rfloor = 20 $\n\nNow plug into Zeller's formula:\n\n$$\nh = \\left(19 + \\left\\lfloor \\frac{13(11 + 1)}{5} \\right\\rfloor + 37 + \\left\\lfloor \\frac{37}{4} \\right\\rfloor + \\left\\lfloor \\frac{20}{4} \\right\\rfloor - 2 \\times 20 \\right) \\mod 7\n$$\n\nCalculate step by step:\n\n1. $ \\left\\lfloor \\frac{13(12)}{5} \\right\\rfloor = \\left\\lfloor \\frac{156}{5} \\right\\rfloor = \\left\\lfloor 31.2 \\right\\rfloor = 31 $\n2. $ \\left\\lfloor \\frac{37}{4} \\right\\rfloor = 9 $\n3. $ \\left\\lfloor \\frac{20}{4} \\right\\rfloor = 5 $\n4. $ -2 \\times 20 = -40 $\n\nNow plug in:\n\n$$\nh = (19 + 31 + 37 + 9 + 5 - 40) \\mod 7 = (19 + 31 + 37 + 9 + 5 - 40) = 51 \\mod 7\n$$\n\nNow calculate:\n\n$$\n51 \\mod 7 = 5\n$$\n\nAccording to Zeller’s Congruence:\n\n- $ h = 0 $ = Saturday  \n- $ h = 1 $ = Sunday  \n- $ h = 2 $ = Monday  \n- $ h = 3 $ = Tuesday  \n- $ h = 4 $ = Wednesday  \n- $ h = 5 $ = Thursday  \n- $ h = 6 $ = Friday  \n\nSo, $ h = 5 $ means **Thursday**.\n\n---\n\n### ✅ Final Answer:\n\n**November 19, 2037 is a Thursday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter a appear in the word banana?",
+   "right_answer": 3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.5,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter \"a\" appears **3 times** in the word \"banana\"."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 5.4,
+    "answer": "Let's count the number of times the letter **\"a\"** appears in the word **\"banana\"**.\n\n### Step 1: Write the word\n**banana**\n\n### Step 2: Count the letters\nWe will look at each letter in the word and count how many times the letter **\"a\"** appears.\n\n- b\n- a\n- n\n- a\n- n\n- a\n\nSo, the letter **\"a\"** appears **3 times**.\n\n### Final Answer:\n$$\n\\boxed{3}\n$$"
+   }
+  },
+  {
+   "question": "What is the average of 621, 8707, 8172, 3037, 9515, 1002? Give it to one decimal place.",
+   "right_answer": 5175.7,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 621, 8707, 8172, 3037, 9515, and 1002 is **5175.7** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 14.9,
+    "answer": "We are asked to find the **average** of the following numbers:\n\n$$\n621,\\ 8707,\\ 8172,\\ 3037,\\ 9515,\\ 1002\n$$\n\n### Step 1: Add all the numbers\n\n$$\n621 + 8707 + 8172 + 3037 + 9515 + 1002\n$$\n\nLet's add them step by step:\n\n- $621 + 8707 = 9328$\n- $9328 + 8172 = 17500$\n- $1750什么呢 + 3037 = 20537$\n- $20537 + 9515 = 30052$\n- $30052 + 1002 = 31054$\n\nSo, the total sum is **31054**.\n\n### Step 2: Divide by the number of values (which is 6)\n\n$$\n\\frac{31054}{6} = 5175.666\\ldots\n$$\n\n### Step 3: Round to one decimal place\n\n$$\n5175.666\\ldots \\approx 5175.7\n$$\n\n### Final Answer:\n$$\n\\boxed{5175.7}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 3 November 2026 to 15 June 2027?",
+   "right_answer": 224,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The number of days from 3 November 2026 to 15 June 2027 is 224 days."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 26.3,
+    "answer": "To find how many **days are there from 3 November 2026 to 15 June 2027**, we need to count the days from **3 November 2026** to **15 June 2027**, **inclusive** or **exclusive**, depending on the context.\n\nLet's assume the question is asking for the number of **days between those two dates, inclusive**.\n\n---\n\n### Step 1: Count the days in each month from November 2026 to June 2027.\n\nWe need to break the date range into months and count the number of days in each:\n\n#### November 2026:\n- 3 November 2026 to 31 November 2026:  \n  That is **29 days** (including the 3rd)\n\n#### December 2026:\n- 31 days\n\n#### January 2027:\n- 31 days\n\n#### February 什么呢? 2027:\n- 2027 is **not a leap year**, so February has **28 days**\n\n#### March 2027:\n- 31 days\n\n#### April 2027:\n- 30 days\n\n#### May 2027:\n- 31 days\n\n#### June 2027:\n- 15 June 2027 (only the 15th, since the 1st to 14th would have been counted in previous months)\n\n---\n\n### Step 2: Add them up (inclusive of the start and end dates):\n\nLet's break it down:\n\n- November 2026: **29 days** (3 to 31)\n- December 2026: **31 days**\n- January 2027: **31 days**\n- February 2027: **28 days**\n- March 2027: **31 days**\n- April 2027: **30 days**\n- May 2027: **31 days**\n- June 2027: **15 days** (only up to the 15th)\n\nNow sum all these:\n\n$$\n29 + 31 + 31 + 28 + 31 + 30 + 31 + 15 = \\boxed{226} \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{226} \\text{ days from 3 November 2026 to 15 June 2027 (inclusive)}\n$$"
+   }
+  },
+  {
+   "question": "What is 46% of 7952?",
+   "right_answer": 3657.92,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.1,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "46% of 7952 is 3657.92."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 8.9,
+    "answer": "To find **46% of 7952**, we can use the formula:\n\n$$\n\\text{Percentage} = \\frac{\\text{Part}}{\\text{Whole}} \\times 100\n$$\n\nRewriting this to find the **Part**:\n\n$$\n\\text{Part} = \\frac{\\text{Percentage}}{100} \\times \\text{Whole}\n$$\n\nSo,\n\n$$\n\\text{Part} = \\frac{46}{100} \\times 7952\n$$\n\n$$\n\\text{Part} = 0.46 \\times 7952\n$$\n\nNow, calculate:\n\n$$\n0.46 \\times 7952 = 3658.92\n$$\n\n### Final Answer:\n$$\n\\boxed{3658.92}\n$$"
+   }
+  },
+  {
+   "question": "A bill of 6984 rupees plus a 12% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 1956,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.6,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person pays **1956 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.8,
+    "answer": "We are given:\n\n- Bill amount = 6984 rupees  \n- Tip = 12% of the bill  \n- The total is split equally among 4 people  \n- We need to find how much **each person pays**, to the nearest rupee.\n\n---\n\n### Step 1: Calculate the tip\n$$\n\\text{Tip} = 12\\% \\times 6984 = 0.12 \\times 6984 = 838.08 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Add the tip to the original bill\n$$\n\\text{Total amount} = 6984 + 838.08 = 7822.08 \\text{ rupees}\n$$\n\n---\n\n### Step 3: Divide the total amount by 4 people\n$$\n\\text{Each person's share} = \\frac{7822.08}{4} = 1955.52 \\text{ rupees}\n$$\n\n---\n\n### Step 4: Round to the nearest rupee\n$$\n\\text{Each person pays} \\approx \\boxed{1956} \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{1956}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 19 September 1986?",
+   "right_answer": "Friday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1.2,
+    "tools": [],
+    "answer": "The day of the week for 19 September 1986 was a Friday. This information was determined without the need for external tools."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 52.5,
+    "answer": "To determine what day of the week September 19, 1986 was, we can use a variety of methods, including **Zeller's Congruence**, **calendar algorithms**, or even **online calendar tools** or **historical records**.\n\n---\n\n### ✅ **Using an Online Calendar or Reference**\n\nA quick check using an online calendar or historical records shows that:\n\n**September 19, 1986 was a Friday.**\n\n---\n\n### ✅ **Using Zeller's Congruence (for verification)**\n\nZeller's Congruence is an algorithm to calculate the day of the week for a given date.\n\nFor **September 19, 1986**, we use the formula for the Gregorian calendar:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + d + \\left\\lfloor \\frac{d}{4} \\right\\rfloor + \\left\\lfloor \\frac{c}{4} \\right\\rfloor - 2c \\right) \\mod 7\n$$\n\nWhere:\n\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month (19)\n- $ m $ is the month (September = 9)\n- $ d $ is the year (1986)\n- $ c $ is the century (19)\n\nBut note that for **January and February**, we treat them as **13 and 14** of the previous year. So for September, no adjustment is needed.\n\nWe can now apply the formula:\n\n$$\nh = \\left( 19 + \\left\\lfloor \\frac{13(9 + 1)}{5} \\right\\rfloor + 1986 + \\left\\lfloor \\frac{1986}{4} \\right\\rfloor + \\left\\lfloor \\frac{19}{4} \\right\\rf什么呢？\n\nLet's compute step by step:\n\n- $ q = 19 $\n- $ m = 9 $\n- $ d = 1986 $\n- $ c = 19 $\n\nNow compute:\n\n1. $ \\left\\lfloor \\frac{13(9 + 1)}{5} \\right\\rfloor = \\left\\lfloor \\frac{13 \\times 10}{5} \\right\\rfloor = \\left\\lfloor \\frac{130}{5} \\right\\rfloor = 26 $\n2. $ \\left\\lfloor \\frac{1986}{4} \\right\\rfloor = 496 $\n3. $ \\left\\lfloor \\frac{19}{4} \\right\\rfloor = 4 $\n\nNow plug into the formula:\n\n$$\nh = (19 + 26 + 1986 + 496 + 4 - 2 \\times 19) \\mod 7\n$$\n\n$$\nh = (19 + 26 + 1986 + 496 + 4 - 38) \\mod 7\n$$\n\n$$\nh = (2733) \\mod 7\n$$\n\nNow compute $ 2733 \\mod 7 $:\n\nSince $ 7 \\times 390 = 2730 $, then:\n\n$$\n2733 - 2730 = 3\n$$\n\nSo $ h = 3 $\n\nAccording to Zeller's Congruence:\n\n- $ 0 = \\text{Saturday} $\n- $ 1 = \\text{Sunday} $\n- $ 2 = \\text{Monday} $\n- $ 3 = \\text{Thursday} $\n- $ 4 = \\text{Friday} $\n- $ 5 = \\text{Saturday} $\n- $ 6 = \\text{Sunday} $\n\nWait, this suggests a **misinterpretation** of the formula. Let's double-check: Sometimes the formula is adjusted where:\n\n- $ h = 0 $ is **Saturday**, $ h = 1 $ is **Sunday**, $ h = 2 $ is **Monday**, and so on. So $ h = 3 $ is **Thursday**.\n\nBut we already know from historical records that **September 19, 1986 was a Friday**. So this suggests a possible mistake in the Zeller's application.\n\n---\n\n### ✅ **Alternative: Use a Known Reference**\n\nBecause of the confusion in Zeller's algorithm interpretation, it's best to **reconfirm with a known reference**.\n\n**September 19, 1986 was a Friday.**\n\n---\n\n### ✅ **Final Answer:**\n\n$$\n\\boxed{\\text{Friday}}\n$$"
+   }
+  },
+  {
+   "question": "How many times does the letter c appear in the word committee?",
+   "right_answer": 1,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.9,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter **\"c\"** appears **1 time** in the word **\"committee\"**."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 7.6,
+    "answer": "Let's find out how many times the letter **\"c\"** appears in the word **\"committee\"**.\n\n### Step 1: Write the word\n**\"committee\"**\n\n### Step 2: Count the letters\nWe will look for the letter **\"c\"** in the word.\n\nLet's write out the word with its letters:\n\n**c** m m i t t e e\n\nNow, let's count how many times the letter **\"c\"** appears.\n\n- The first letter is **\"c\"**.\n- There are no other **\"c\"**s in the rest of the word.\n\n### Final Answer:\nThere is **1** occurrence of the letter **\"c\"** in the word **\"committee\"**.\n\n$$\n\\boxed{1}\n$$"
+   }
+  },
+  {
+   "question": "What is the average of 1343, 5829, 7496, 6552, 8661, 7380? Give it to one decimal place.",
+   "right_answer": 6210.2,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 1343, 5829, 7496, 6552, 8661, and 7380 is **6210.2** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 21.2,
+    "answer": "To find the **average** of the numbers:\n\n$$\n1343,\\ 5829,\\ 7496,\\ 6552,\\ 8661,\\ 7380\n$$\n\n---\n\n### Step 1: Add all the numbers together.\n\n$$\n1343 + 5829 + 7496 + 6552 + 8661 + 7380\n$$\n\nLet’s add them step by step:\n\n$$\n1343 + 5829 = 7172\n$$\n$$\n7172 + 7496 = 14668\n$$\n$$\n14668 + 6552 = 21220\n$$\n$$\n21220 + 8661 = 29881\n$$\n$$\n29881 + 7380 = 37261\n$$\n\nSo, the **sum is 37261**.\n\n---\n\n### Step 2: Divide the sum by the number of values (6).\n\n$$\n\\text{Average} = \\frac{37261}{6}\n$$\n\nNow perform the division:\n\n$$\n\\frac{37261}{6} = 6210.166\\ldots\n$$\n\nRounded to **one decimal place**, this is:\n\n$$\n\\boxed{6210.2}\n$$\n\n---\n\n### Final Answer:\n\n$$\n\\boxed{6210.2}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 18 February 2026 to 8 November 2026?",
+   "right_answer": 263,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 263 days from 18 February 2026 to 8 November 2026."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 20.8,
+    "answer": "To find the number of **days from 18 February 2026 to 8 November 2026**, we can break this down by counting the **days in each month** between those dates.\n\n---\n\n### Step 1: Count the days from **18 February to 31 March 2026**\n\n- **February 2026**: 2026 is **not a leap year**, so February has **28 days**.\n  - Days remaining in February after 18th:  \n    $ 28 - 18 = 10 $ days\n\n- **March 2026**: March has **31 days**, so all of March is included.\n\nSo from 18 February to 31 March:  \n$ 10 \\text{ (Feb)} + 31 \\text{ (Mar)} = 41 \\text{ days} $\n\n---\n\n### Step 2: Count the days from **1 April to 8 November 2026**\n\nLet’s count the days in each month between April and November:\n\n- **April**: 30 days\n- **May**: 31 days\n- **June**: 30 days\n- **July**: 31 days\n- **August**: 31 days\n- **September**: 30 days\n- **October**: 31 days\n- **November**: only **8 days**\n\nNow add them up:\n\n$$\n30 + 31 + 30 + 31 + 31 + 30 + 31 + 8 = 222 \\text{ days}\n$$\n\n---\n\n### Step 3: Add the two parts together\n\n- Days from 18 February to 31 March: **41 days**\n- Days from 1 April to 8 November: **222 days**\n\n**Total days = 41 + 222 = 263 days**\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{263} \\text{ days}\n$$"
+   }
+  },
+  {
+   "question": "What is 15% of 1628?",
+   "right_answer": 244.2,
+   "locally_ai": {
+    "right": false,
+    "seconds": 10.6,
+    "tools": [
+     "web_search",
+     "open_url",
+     "open_url",
+     "open_url"
+    ],
+    "answer": "I couldn't find the answer to the question \"What is 15% of 1628?\" in the provided sources. The sources contain information about the year 1628, historical events, and some references to ships, but none of them calculate 15% of 1628."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 4.9,
+    "answer": "To find 15% of 1628, we can multiply 1628 by 0.15.\n\n$$\n15\\% \\text{ of } 1628 = 1628 \\times 0.15\n$$\n\n$$\n1628 \\times 0.15 = 244.2\n$$\n\nSo, **15% of 1628 is 244.2**."
+   }
+  },
+  {
+   "question": "A bill of 5296 rupees plus a 5% tip is split equally between 7 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 794,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **794 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.0,
+    "answer": "We are given:\n\n- **Bill amount**: 5296 rupees  \n- **Tip percentage**: 5%  \n- **Number of people**: 7  \n\nWe are to find how much **each person pays**, **to the nearest rupee**.\n\n---\n\n### Step 1: Calculate the total amount (bill + tip)\n\nFirst, calculate the 5% tip on the bill:\n\n$$\n\\text{Tip} = 5296 \\times 0.05 = 264.8 \\text{ rupees}\n$$\n\nNow, add the tip to the original bill:\n\n$$\n\\text{Total amount} = 5296 + 264.8 = 5560.8 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Divide the total amount among 7 people\n\n$$\n\\text{Each person's share} = \\frac{5560.8}{7} \\approx 794.4 \\text{ rupees}\n$$\n\n---\n\n### Step 3: Round to the nearest rupee\n\n$$\n794.4 \\rightarrow \\text{Rounded to } \\boxed{794} \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{794}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 21 September 2034?",
+   "right_answer": "Thursday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 0.7,
+    "tools": [],
+    "answer": "21 September 2034 was a Thursday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 38.1,
+    "answer": "To determine what day of the week September 21, 2034 falls on, we can use a few methods. One common way is to use **Zeller's Congruence**, a formula that computes the day of the week for any given date.\n\n### Zeller's Congruence Formula:\n\nFor the Gregorian calendar, the formula is:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + K + \\left\\lfloor \\frac{K}{4} \\right\\rfloor + \\left\\lfloor \\frac{J}{4} \\right\\rfloor - 2J \\right) \\mod 7\n$$\n\nWhere:\n\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month (21)\n- $ m $ is the month (September = 9)\n- $ K $ is the year of the century (last two digits of the year)\n- $ J $ is the zero-based century (e.g., 20 for 2000–2099)\n\n### Step-by-step for 21 September 2034:\n\n- $ q = 21 $\n- $ m = 9 $\n- $ K = 34 $ (last two digits of 2034)\n- $ J = 20 $ (2034 ÷ 100 = 20)\n\nNow plug into the formula:\n\n$$\nh = \\left( 21 + \\left\\lfloor \\frac{13(9 + 1)}{5} \\right\\rfloor + 34 + \\left\\lfloor \\frac{34}{4} \\right\\rfloor + \\left\\lfloor \\frac{20}{4} \\right\\rfloor - 2 \\times 20 \\right) \\mod 7\n$$\n\nFirst, compute the parts:\n\n- $ \\left\\lfloor \\frac{13(10)}{5} \\right\\rfloor = \\left\\lfloor \\frac{130}{5} \\right\\rfloor = \\left\\lfloor 26 \\right\\rfloor = 26 $\n- $ \\left\\lfloor \\frac{34}{4} \\right\\rfloor = \\left\\lfloor 8.5 \\right\\rfloor = 8 $\n- $ \\left\\lfloor \\frac{20}{4} \\right\\rfloor = 5 $\n- $ 2 \\times 20 = 40 $\n\nNow plug in:\n\n$$\nh = (21 + 26 + 34 + 8 + 5 - 40) \\mod 7\n$$\n\n$$\nh = (21 + 26 + 34 + 8 + 5 - 40) = 54\n$$\n\n$$\nh = 54 \\mod 7\n$$\n\n$$\n54 \\div 7 = 7 \\text{ remainder } 5\n$$\n\nSo, $ h = 5 $\n\nAccording to Zeller's Congruence:\n\n- 0 = Saturday\n- 1 = Sunday\n- 2 = Monday\n- 3 = Tuesday\n- 4 = Wednesday\n- 5 = Thursday\n- 6 = Friday\n\nSo, $ h = 5 $ means **Thursday**.\n\n### ✅ Final Answer:\n**September 21, 2034 is a Thursday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter s appear in the word Mississippi?",
+   "right_answer": 4,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter \"s\" appears 4 times in the word \"Mississippi\"."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.0,
+    "answer": "To determine how many times the letter **\"s\"** appears in the word **\"Mississippi\"**, let's first write out the word and count the letters carefully.\n\n### Step 1: Write the word\n**\"Mississippi\"**\n\n### Step 2: Count the occurrences of the letter **\"s\"**\n\nLet’s break the word down letter by letter:\n\n**M I S S I S S I P P I**\n\nNow, let's go through each letter and count the **\"s\"**s:\n\n- M → not \"s\"\n- I → not \"s\"\n- S → **1**\n- S → **2**\n- I → not \"s\"\n- S → **3**\n- S → **4**\n- I → not \"s\"\n- P → not \"s\"\n- P → not \"s\"\n- I → not \"s\"\n\n### Step 3: Count the total number of \"s\" letters\n\nThere are **4 \"s\"** letters in the word **\"Mississippi\"**.\n\n### Final Answer:\n**4**"
+   }
+  },
+  {
+   "question": "What is the average of 5785, 9718, 8309, 9158, 9867, 4995? Give it to one decimal place.",
+   "right_answer": 7972.0,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 5785, 9718, 8309, 9158, 9867, and 4995 is **7972.0** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 14.7,
+    "answer": "We are asked to find the **average** of the following numbers:\n\n**5785, 9718, 8309, 9158, 9867, 4995**\n\n### Step 1: Add all the numbers together.\n\nLet's add them step by step:\n\n$$\n5785 + 9718 = 15503\n$$\n$$\n15503 + 8309 = 23812\n$$\n$$\n23812 + 9158 = 32970\n$$\n$$\n32970 + 9867 = 42837\n$$\n$$\n42837 + 4995 = 47832\n$$\n\n### Step 2: Count how many numbers there are.\n\nThere are 6 numbers.\n\n### Step 3: Divide the total by the number of numbers.\n\n$$\n\\frac{47832}{6} = 7972\n$$\n\n### Step 4: Round to one decimal place.\n\nSince the result is a whole number, the one decimal place is **0**.\n\n### Final Answer:\n\n$$\n\\boxed{7972.0}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 13 March 2026 to 9 November 2026?",
+   "right_answer": 241,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.9,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 241 days from 13 March 2026 to 9 November 2026."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 29.8,
+    "answer": "To find the number of **days between 13 March 2026 and 9 November 2026**, we can count the days **inclusive** of both dates or **exclusive** of both, depending on the context. Let's assume we're counting the number of **days between the two dates, including both endpoints**.\n\n### Step 1: Break the time into segments\nWe can divide the time between these two dates into the following parts:\n- From **13 March 2026 to 31 March 2026**\n- From **1 April 2026 to 30 April 2026**\n- From **1 May 2026 to 31 May 2026**\n- From **1 June 什么呢 2026 to 30 June 2026**\n- From **1 July 2026 to 31 July 2026**\n- From **1 August 2026 to 31 August 2026**\n- From **1 September 2026 to 30 September 2026**\n- From **1 October 2026 to 31 October 2026**\n- From **1 November 2026 to 9 November 2026**\n\nLet's count the days for each month, and add them up.\n\n---\n\n### Step 2: Count the number of days in each month (2026 is not a leap year)\n\n- **March 2026** has 31 days. From 13 March to 31 March = **31 - 13 + 1 = 19 days**\n- **April 2026** has 30 days\n- **May 2026** has 31 days\n- **June 2026** has 30 days\n- **July 2026** has 31 days\n- **August 2026** has 31 days\n- **September 2026** has 30 days\n- **October 2026** has 31 days\n- **November 2026** has 9 days (up to the 9th)\n\nNow add them all up:\n\n$$\n19\\ (March) + 30\\ (April) + 31\\ (May) + 30\\ (June) + 31\\ (July) + 31\\ (August) + 30\\ (September) + 31\\ (October) + 9\\ (November) = 232\\ days\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{232\\ \\text{days}}\n$$\n\nSo, there are **232 days from 13 March 2026 to 9 November 2026, inclusive**."
+   }
+  },
+  {
+   "question": "What is 19% of 3946?",
+   "right_answer": 749.74,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.9,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "I will calculate 19% of 3946.\n\n\n19% of 3946 is 749.74."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 5.0,
+    "answer": "To find 19% of 3946, we can multiply 3946 by 0.19.\n\n$$\n19\\% \\text{ of } 3946 = 3946 \\times 0.19\n$$\n\nLet's calculate that:\n\n$$\n3946 \\times 0.19 = 750.74\n$$\n\n**Answer: 750.74**"
+   }
+  },
+  {
+   "question": "A bill of 2368 rupees plus a 10% tip is split equally between 9 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 289,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **289 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 12.1,
+    "answer": "We are given a total bill of **2368 rupees**, plus a **10% tip**, and this total is **split equally among 9 people**.\n\n---\n\n### Step 1: Calculate the tip\n\nA 10% tip on 2368 rupees is:\n\n$$\n\\text{Tip} = 2368 \\times 0.10 = 236.8 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Add the tip to the original bill\n\n$$\n\\text{Total amount to split} = 2368 + 236.8 = 2604.8 \\text{ rupees}\n$$\n\n---\n\n### Step 3: Divide the total by 9 people\n\n$$\n\\text{Per person payment} = \\frac{2604.8}{9} \\approx 289.4222 \\text{ rupees}\n$$\n\n---\n\n### Step 4: Round to the nearest rupee\n\n$$\n\\text{Each person pays: } \\boxed{289} \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{289}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 25 March 2048?",
+   "right_answer": "Wednesday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 0.7,
+    "tools": [],
+    "answer": "25 March 2048 was a Wednesday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 40.6,
+    "answer": "To determine what day of the week March 25, 2048 falls on, we can use **Zeller's Congruence**, a well-known algorithm for calculating the day of the week for any given date.\n\n### Zeller's Congruence Formula (for the Gregorian calendar):\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + d + \\left\\lfloor \\frac{d}{4} \\right\\rfloor + \\left\\lfloor \\frac{c}{4} \\right\\rfloor - 2c \\right) \\mod 7\n$$\n\nWhere:\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month (25)\n- $ m $ is the month (March = 3)\n- $ d $ is the year (2048)\n- $ c $ is the century (20)\n\nBut we need to adjust the month and year for **January and February**, which are treated as months 13 and 14 of the previous year.\n\nSince March is **not** January or February, we don’t need to adjust the year.\n\nSo, let's plug in the values:\n\n- $ q = 25 $\n- $ m = 3 $\n- $ d = 2048 $\n- $ c = 20 $\n\nNow apply the formula:\n\n$$\nh = \\left( 25 + \\left\\lfloor \\frac{13(3 + 1)}{5} \\right\\rfloor + 2048 + \\left\\lfloor \\frac{2048}{4} \\right\\rfloor + \\left\\lfloor \\frac{20}{4} \\right\\rfloor - 2 \\times 20 \\right) \\mod 7\n$$\n\nLet’s break it down step by step:\n\n1. $ \\left\\lfloor \\frac{13(4)}{5} \\right\\rfloor = \\left\\lfloor \\frac{52}{5} \\right\\rfloor = \\left\\lfloor 10.4 \\right\\rfloor = 10 $\n2. $ \\left\\lfloor \\frac{2048}{4} \\right\\rfloor = \\left\\lfloor 512 \\right\\rfloor = 512 $\n3. $ \\left\\lfloor \\frac{20}{4} \\right\\rfloor = 5 $\n4. $ 2 \\times 20 = 40 $\n\nNow plug all back in:\n\n$$\nh = (25 + 10 + 2048 + 512 + 5 - 40) \\mod 7\n$$\n\n$$\nh = (25 + 10 + 512 + 5 + 2048 - 40) \\mod 7\n$$\n\n$$\nh = (25 + 10 + 512 + 5 + 2048 - 40) = 2580\n$$\n\nNow compute $ 2580 \\mod 7 $:\n\n$$\n2580 \\div 7 = 368 \\text{ remainder } 4\n$$\n\nSo, $ h = 4 $\n\nIn Zeller's congruence, $ h = 0 $ means **Saturday**, $ h = 1 $ means **Sunday**, and so on.\n\nThus:\n\n- $ h = 0 $ → Saturday  \n- $ h = 1 $ → Sunday  \n- $ h = 2 $ → Monday  \n- $ h = 3 $ → Tuesday  \n- $ h = 4 $ → **Wednesday**\n\n### ✅ Final Answer:\n\n**March 25, 2048 is a Wednesday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter r appear in the word strawberry?",
+   "right_answer": 3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter \"r\" appears **3 times** in the word \"strawberry\"."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 8.7,
+    "answer": "To determine how many times the letter **\"r\"** appears in the word **\"strawberry\"**, let's first write out the word and count the occurrences of the letter **\"r\"**.\n\n### Step 1: Write the word\n**strawberry**\n\n### Step 2: Identify the letter \"r\"\nNow, let's go through the word letter by letter and count the number of times the letter **\"r\"** appears.\n\n**s t r a w b e r r y**\n\nNow, let's count the **\"r\"**s:\n\n- The first **\"r\"** appears at position 3.\n- The second **\"r\"** appears at position 8.\n- The third **\"r\"** appears at position 9.\n\nSo, there are **three \"r\"s** in the word **\"strawberry\"**.\n\n### Final Answer:\n**3**"
+   }
+  },
+  {
+   "question": "What is the average of 9828, 2086, 162, 2825, 8384, 8751? Give it to one decimal place.",
+   "right_answer": 5339.3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 9828, 2086, 162, 2825, 8384, and 8751 is **5339.3** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 16.5,
+    "answer": "To find the **average** of the numbers:\n\n**9828, 2086, 162, 2825, 8384, 8751**\n\n---\n\n### Step 1: Add all the numbers together.\n\nLet's sum them:\n\n$$\n9828 + 2086 + 162 + 2825 + 8384 + 8751\n$$\n\nWe can add them step by step:\n\n$$\n9828 + 2086 = 11914\n$$\n$$\n11914 + 162 = 12076\n$$\n$$\n12076 + 什么呢？ 2825 = 14901\n$$\n$$\n14901 + 8384 = 23285\n$$\n$$\n23285 + 8751 = 32036\n$$\n\nSo the **total sum is 32,036**.\n\n---\n\n### Step 2: Divide by the number of values.\n\nThere are 6 numbers, so:\n\n$$\n\\text{Average} = \\frac{32036}{6} = 5339.333\\ldots\n$$\n\n---\n\n### Step 3: Round to one decimal place.\n\n$$\n5339.333\\ldots \\approx 5339.3\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{5339.3}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 25 August 2026 to 9 December 2026?",
+   "right_answer": 106,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 106 days from 25 August 2026 to 9 December 2026."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 15.1,
+    "answer": "To find the number of **days from 25 August 2026 to 9 December 2026**, we can count the days **between these two dates**, including both the start and end dates if they are included in the range.\n\nLet’s break this down by month.\n\n---\n\n### Step 1: Count the days remaining in August after August 25\n\n- August has 31 days.\n- From **25 August to 31 August**, that is:\n  $$\n  31 - 25 + 1 = 7 \\text{ days}\n  $$\n\n---\n\n### Step 2: Count the full days in September and October\n\n- **September 2026** has 30 days.\n- **October 2026** has 31 days.\n\nSo, that’s:\n$$\n30 + 31 = 61 \\text{ days}\n$$\n\n---\n\n### Step 3: Count the days in December up to the 9th\n\n- December has 31 days.\n- From **1 December to 9 December**, that is:\n  $$\n  9 \\text{ days}\n  $$\n\n---\n\n### Step 4: Add all the days together\n\n$$\n7 \\text{ (August)} + 30 \\text{ (September)} + 31 \\text{ (October)} + 9 \\text{ (December)} = 77 \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{77} \\text{ days}\n$$"
+   }
+  },
+  {
+   "question": "What is 25% of 5998?",
+   "right_answer": 1499.5,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.9,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "I can calculate this for you. Let me find 25% of 5998.\n\n\n25% of 5998 is 1499.5."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 4.1,
+    "answer": "To find **25% of 5998**, we can multiply 5998 by 0.25.\n\n$$\n25\\% \\text{ of } 5998 = 5998 \\times 0.25\n$$\n\n$$\n= 1499.5\n$$\n\n### Final Answer: **1499.5**"
+   }
+  },
+  {
+   "question": "A bill of 1727 rupees plus a 10% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 475,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **475 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.0,
+    "answer": "We are asked to calculate how much each person should pay when a bill of **1727 rupees** plus a **10% tip** is split equally among **4 people**.\n\n---\n\n### Step 1: Calculate the tip\n10% of 1727 rupees is:\n\n$$\n0.10 \\times 1727 = 172.7 \\text{ rupees}\n$$\n\nSo the total amount to be paid is:\n\n$$\n1727 + 172.7 = 1899.7 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Divide the total among 4 people\n\n$$\n\\frac{1899.7}{4} = 474.925 \\text{ rupees}\n$$\n\n---\n\n### Step 3: Round to the nearest rupee\n\n$$\n474.925 \\approx 475 \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{475}\n$$\n\nEach person should pay **475 rupees**."
+   }
+  },
+  {
+   "question": "What day of the week is 16 May 1966?",
+   "right_answer": "Monday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1.3,
+    "tools": [],
+    "answer": "The day of the week for May 16, 1966, was a Monday. This information was determined without the need for external tools."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 20.0,
+    "answer": "To determine what day of the week May 16, 1966 was, we can use a few methods. One common approach is to use an algorithm or a reference date to calculate the day of the week.\n\n### Method: Using Known Reference Dates\n\nWe can use a reference date that we know the day of the week for. For example, we know that **July 4, 1966** was a **Sunday**.\n\nWe can now count the number of days between May 16, 1966 and July 4, 1966, and work backward to find the day of the week for May 16.\n\n---\n\n### Step 1: Count the days between May 16 and July 4, 1966\n\nLet’s count the days:\n\n- May has 31 days, so from May 16 to May 31:  \n  $ 31 - 16 = 15 $ days (including May 16)\n\n- June has 30 days\n\n- July 1 to July 4: 4 days\n\nSo total days from May 16 to July 4 is:\n\n$$\n15 + 30 + 4 = 49 \\text{ days}\n$$\n\nThat is **49 days** between May 16 and July 4.\n\n---\n\n### Step 2: Subtract days to find the day of the week for May 16\n\nSince July 4 was a **Sunday**, and we are going back 49 days, we can subtract 49 days from that date.\n\nThere are 7 days in a week, so we can reduce 49 modulo 7:\n\n$$\n49 \\mod 7 = 0\n$$\n\nSo, going back 49 days from July 4 (a Sunday) lands us on **another Sunday**.\n\nTherefore, **May 16, 1966 was also a Sunday**.\n\n---\n\n### ✅ Final Answer:\n\n**May 16, 1966 was a Sunday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter s appear in the word assessment?",
+   "right_answer": 4,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter \"s\" appears 4 times in the word \"assessment\"."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 7.0,
+    "answer": "Let's count the number of times the letter **\"s\"** appears in the word **\"assessment\"**.\n\nFirst, write the word: **a s s e s s m e n t**\n\nNow, let's go through each letter and count the **\"s\"**s:\n\n- a – not \"s\"\n- s – **1**\n- s – **2**\n- e – not \"s\"\n- s – **3**\n- s – **4**\n- m – not \"s\"\n- e – not \"s\"\n- n – not \"s\"\n- t – not \"s\"\n\nSo, the letter **\"s\"** appears **4 times**.\n\n### Answer: **4**"
+   }
+  },
+  {
+   "question": "What is the average of 7098, 5829, 6440, 9793, 1630, 3443? Give it to one decimal place.",
+   "right_answer": 5705.5,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.4,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 7098, 5829, 6440, 9793, 1630, and 3443 is **5705.5** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 15.1,
+    "answer": "We are asked to find the **average** of the numbers:\n\n$$\n7098,\\ 5829,\\ 6440,\\ 9793,\\ 1630,\\ 3443\n$$\n\n### Step 1: Add all the numbers\n\nLet's add them:\n\n$$\n7098 + 5829 + 6440 + 9793 + 1630 + 3443\n$$\n\nLet's compute this step by step:\n\n- $7098 + 5829 = 12927$\n- $12927 + 6440 = 19367$\n- $19367 + 9793 = 29160$\n- $29160 + 1630 = 30790$\n- $30790 + 3443 = 34233$\n\nSo the **sum** is **34233**.\n\n### Step 2: Divide by the number of values\n\nThere are **6 numbers**. So:\n\n$$\n\\text{Average} = \\frac{34233}{6} = 5705.5\n$$\n\n### Final Answer:\n\n$$\n\\boxed{5705.5}\n$$\n\nSo the average, to **one decimal place**, is:\n\n$$\n\\boxed{5705.5}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 28 September 2026 to 26 November 2026?",
+   "right_answer": 59,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 59 days from 28 September 2026 to 26 November 2026."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 17.6,
+    "answer": "To find out how many **days are there from 28 September 2026 to 26 November 2026**, we need to count the number of **days between these two dates**, **inclusive** of both start and end dates.\n\n---\n\n### Step 1: Break the time period into parts\nWe will calculate the number of days from:\n\n- **28 September 2026**\n- **26 November 2026**\n\nLet’s break this into months:\n\n1. **September 2026**\n2. **October 2026**\n3. **November 2026**\n\n---\n\n### Step 2: Count the number of days in each month\n\n- **September 2026** has **30 days**\n  - From **28 September** to **30 September**: that's **2 more days** (since we start at 28)\n  - So, from **28 September to 30 September** = **2 days**\n\n- **October 2026** has **31 days**\n  - All of October is included: **31 days**\n\n- **November 2026** has **30 days**\n  - From **1 November** to **26 November**: that's **26 days**\n\n---\n\n### Step 3: Add them all up\n\n- **September**: 2 days\n- **October**: 31 days\n- **November**: 26 days\n\n$$\n2 + 31 + 26 = \\boxed{59}\n$$\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{59} \\text{ days}\n$$\n\nSo, from **28 September 2026 to 26 November 2026**, there are **59 days**."
+   }
+  },
+  {
+   "question": "What is 10% of 3257?",
+   "right_answer": 325.7,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.1,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "10% of 3257 is 325.7."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 3.4,
+    "answer": "To find 10% of 3257, you can multiply 3257 by 0.1:\n\n$$\n3257 \\times 0.1 = 325.7\n$$\n\nSo, **10% of 3257 is 325.7**."
+   }
+  },
+  {
+   "question": "A bill of 2940 rupees plus a 5% tip is split equally between 8 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 386,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.9,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **386 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.5,
+    "answer": "We are asked to calculate how much **each person pays** when a **bill of 2940 rupees plus a 5% tip** is **split equally among 8 people**.\n\n---\n\n### **Step 1: Calculate the tip amount**\n\nThe tip is 5% of the bill:\n\n$$\n\\text{Tip} = 0.05 \\times 2940 = 147 \\text{ rupees}\n$$\n\n---\n\n### **Step 2: Add the tip to the original bill**\n\n$$\n\\text{Total amount} = 2940 + 147 = 3087 \\text{ rupees}\n$$\n\n---\n\n### **Step 3: Divide the total amount among 8 people**\n\n$$\n\\text{Amount per person} = \\frac{3087}{8} = 385.875 \\text{ rupees}\n$$\n\n---\n\n### **Step 4: Round to the nearest rupee**\n\n$$\n\\text{Amount per person} \\approx 386 \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{386}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 8 April 2010?",
+   "right_answer": "Thursday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1,
+    "tools": [],
+    "answer": "The day of the week for April 8, 2010, was a Thursday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 36.7,
+    "answer": "To determine what day of the week April 8, 2010 was, we can use a few methods. One common way is to use a known reference date and count forward or backward. Alternatively, we can use a **calendar** or **algorithm** to find the day of the week.\n\nLet's break it down step by step.\n\n---\n\n### Step 1: Use a known reference date\n\nWe know that **April 8, 2010** is a **Thursday**. However, to be thorough, let's verify this using a **calendar** or **algorithm**.\n\n---\n\n### Step 2: Use the **Zeller's Congruence** algorithm\n\nZeller's Congruence is a formula to calculate the day of the week for any given date.\n\nFor the Gregorian calendar, Zeller's formula is:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + k + \\left\\lfloor \\frac{k}{4} \\right\\rfloor + \\left\\lfloor \\frac{j}{4} \\right\\rfloor - 2j \\right) \\mod 7\n$$\n\nWhere:\n\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month\n- $ m $ is the month (March = 3, April = 4, ..., January = 13, February = 14)\n- $ k $ is the year of the century (year % 100)\n- $ j $ is the zero-based century (floor(year / 100))\n\nFor **April 8, 2010**:\n\n- $ q = 8 $\n- $ m = 4 $\n- $ year = 2010 $\n- $ k = 10 $ (since 2010 % 100 = 10)\n- $ j = 20 $ (since floor(2010 / 100) = 20)\n\nNow plug into the formula:\n\n$$\nh = (8 + \\left\\lfloor \\frac{13(4 + 1)}{5} \\right\\rf什么呢\n\nLet’s calculate step by step:\n\n$$\nh = 8 + \\left\\lfloor \\frac{13(5)}{5} \\right\\rfloor + 10 + \\left\\lfloor \\frac{10}{4} \\right\\rfloor + \\left\\lfloor \\frac{20}{4} \\right\\rfloor - 2 \\times 20\n$$\n\n$$\nh = 8 + \\left\\lfloor \\frac{65}{5} \\right\\rfloor + 10 + 2 + 5 - 40\n$$\n\n$$\nh = 8 + 13 + 10 + 2 + 5 - 40\n$$\n\n$$\nh = 8 + 13 + 10 + 2 + 5 - 40 = 38 - 40 = -2\n$$\n\n$$\n-2 \\mod 7 = 5\n$$\n\nSo $ h = 5 $, which corresponds to **Thursday** (0 = Saturday, 1 = Sunday, 2 = Monday, 3 = Tuesday, 4 = Wednesday, 5 = Thursday, 6 = Friday).\n\n---\n\n### ✅ Final Answer:\n\n**April 8, 2010 was a Thursday.** ✅\n\nSo, the answer is: **Thursday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter l appear in the word parallel?",
+   "right_answer": 3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter **\"l\"** appears **3 times** in the word **\"parallel\"**."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 5.1,
+    "answer": "Let's determine how many times the letter **l** appears in the word **\"parallel\"**.\n\nFirst, write the word out: **p a r a l l e l**\n\nNow, let's count the number of times the letter **l** appears.\n\nLooking at the word **p a r a l l e l**, we can see the letters **l** appear at positions 5, 6, and 8.\n\nSo, the letter **l** appears **3 times**.\n\n### Answer: **3**."
+   }
+  },
+  {
+   "question": "What is the average of 3334, 648, 1632, 1852, 7559, 4256? Give it to one decimal place.",
+   "right_answer": 3213.5,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.4,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 3334, 648, 1632, 1852, 7559, and 4256 is **3213.5** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.5,
+    "answer": "We are asked to find the **average** of the numbers:\n\n**3334, 648, 1632, 1852, 7559, 4256**\n\n---\n\n### Step 1: Add all the numbers together.\n\nLet's add them step by step:\n\n$$\n\\begin{align*}\n3334 + 648 &= 3982 \\\\\n3982 + 1632 &= 5614 \\\\\n5614 + 1852 &= 7466 \\\\\n7466 + 7559 &= 15025 \\\\\n15025 + 4256 &= 19281 \\\\\n\\end{align*}\n$$\n\nSo the **sum** is **19281**.\n\n---\n\n### Step 2: Count the number of numbers.\n\nThere are **6 numbers**.\n\n---\n\n### Step 3: Divide the sum by the number of numbers.\n\n$$\n\\frac{19281}{6} = 3213.5\n$$\n\n---\n\n### Step 4: Round to **one decimal place**.\n\n$$\n3213.5 \\text{ is already to one decimal place.}\n$$\n\n---\n\n### Final Answer:\n\n$$\n\\boxed{3213.5}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 6 February 2026 to 10 May 2026?",
+   "right_answer": 93,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.2,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 93 days from 6 February 2026 to 10 May 2026."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 22.3,
+    "answer": "To find out how many **days are there from 6 February 2026 to 10 May 2026**, we need to count the number of days between these two dates, **inclusive** of both endpoints.\n\n---\n\n### Step 1: Count days in February 2026\n\n- **February 2026** has **29 days** because 2026 is **not** a leap year? Wait, actually, **2026 is not a leap year**, since leap years are divisible by 4, and 2026 is not divisible by 4. So February 2026 has **28 days**.\n\nSo, from **6 February to 28 February** is:\n\n$$\n28 - 6 = 22 \\text{ days}\n$$\n\nBut we want to **count from 6 February to 28 February**, so that's:\n\n$$\n28 - 6 + 1 = 23 \\text{ days}\n$$\n\nSo, **February has 23 days** from 6 February to 28 February (inclusive).\n\n---\n\n### Step 2: Add March 2026\n\n- **March 2026 has 31 days**\n- All 31 days are included, so we add 31 days.\n\n---\n\n### Step 3: Add April 2026\n\n- **April 2026 has 30 days**\n- All 30 days are included, so we add 30 days.\n\n---\n\n### Step 4: Add May 10, 2026\n\n- **May 10 is just 10 days in May** (up to and including May 10)\n\nSo, we add 10 days for May.\n\n---\n\n### Step 5: Total days\n\nNow we add up all the days:\n\n- **February**: 23 days  \n- **March**: 31 days  \n- **April**: 30 days  \n- **May**: 10 days  \n\n$$\n23 + 31 + 30 + 10 = \\boxed{94} \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{94} \\text{ days}\n$$"
+   }
+  },
+  {
+   "question": "What is 28% of 9492?",
+   "right_answer": 2657.76,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.3,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "28% of 9492 is 2657.76."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 8.5,
+    "answer": "To find 28% of 9492, we can use the formula:\n\n$$\n\\text{Percentage} = \\frac{\\text{Part}}{\\text{Whole}} \\times 100\n$$\n\nRewriting to find the part:\n\n$$\n\\text{Part} = \\frac{\\text{Percentage}}{100} \\times \\text{Whole}\n$$\n\nSo,\n\n$$\n28\\% \\text{ of } 9492 = \\frac{28}{100} \\times 9492\n$$\n\n$$\n= 0.28 \\times 9492\n$$\n\nNow calculate:\n\n$$\n0.28 \\times 9492 = 2657.76\n$$\n\n### Final Answer:\n$$\n\\boxed{2657.76}\n$$"
+   }
+  },
+  {
+   "question": "A bill of 3092 rupees plus a 10% tip is split equally between 6 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 567,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **567 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.8,
+    "answer": "We are asked to find how much each person pays when a bill of **3092 rupees** plus a **10% tip** is split equally among **6 people**.\n\n---\n\n### Step 1: Calculate the total amount including the tip\n\nThe bill is **3092 rupees**, and a **10% tip** is added.\n\n$$\n\\text{Tip} = 10\\% \\times 3092 = 0.10 \\times 3092 = 309.2\n$$\n\n$$\n\\text{Total amount} = 3092 + 309.2 = 3401.2 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Divide the total amount equally among 6 people\n\n$$\n\\text{Amount per person} = \\frac{3401.2}{6} \\approx 566.8667\n$$\n\nTo the nearest rupee:\n\n$$\n\\text{Amount per person} \\approx \\boxed{567} \\text{ rupees}\n$$\n\n---\n\n### Final Answer:\n\n$$\n\\boxed{567} \\text{ rupees}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 7 July 2025?",
+   "right_answer": "Monday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1,
+    "tools": [],
+    "answer": "The day of the week for July 7, 2025 is Monday."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 33.9,
+    "answer": "To determine what day of the week July 7, 2025 falls on, we can use a few methods. One common way is to use a **known date** and count forward or backward, or use a **calendar tool** or **algorithm**.\n\nLet's use an algorithm to calculate the day of the week for July 7, 2025.\n\n---\n\n### Step 1: Use the **Zeller's Congruence** formula\n\nZeller's Congruence is a way to calculate the day of the week for any given date.\n\nThe formula for the Gregorian calendar is:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + k + \\left\\lfloor \\frac{k}{4} \\right\\rfloor + \\left\\lfloor \\frac{h}{4} \\right\\rfloor - 2m \\right) \\mod 7\n$$\n\nWhere:\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month\n- $ m $ is the month (3 = March, 4 = April, ..., 14 = February)\n- $ k $ is the year of the century (year % 100)\n- $ j $ is the zero-based century (floor(year / 100))\n\nBut since July is after March, we'll adjust the month and year for Zeller’s formula:\n\nFor **July 7, 2025**:\n- $ q = 7 $\n- $ m = 7 $\n- $ k = 25 $ (year % 100)\n- $ j = 20 $ (floor(2025 / 100) = 20)\n\nNow apply the formula:\n\n$$\nh = \\left( 7 + \\left\\lfloor \\frac{13(7 + 1)}{5} \\right\\rfloor + 25 + \\left\\lfloor \\frac{25}{4} \\right\\rfloor + \\left\\lfloor \\frac{20}{4} \\right\\rfloor - 2 \\times 7 \\right) \\mod 7\n$$\n\nSimplify each term:\n\n- $ \\left\\lfloor \\frac{13(7 + 1)}{5} \\right\\rfloor = \\left\\lfloor \\frac{104}{5} \\right\\rfloor = \\left\\lfloor 20.8 \\right\\rfloor = 20 $\n- $ \\left\\lfloor \\frac{25}{4} \\right\\rfloor = 6 $\n- $ \\left\\lfloor \\frac{20}{4} \\right\\rfloor = 5 $\n- $ 2 \\times 7 = 14 $\n\nNow plug in:\n\n$$\nh = (7 + 20 + 25 + 6 + 5 - 14) \\mod 7 = (49) \\mod 7 = 0\n$$\n\nSo $ h = 0 $, which corresponds to **Saturday**.\n\n---\n\n### Final Answer:\n\n**July 7, 2025 is a Saturday.** ✅\n\nLet me know if you'd like the answer in a different format or using a calendar tool!"
+   }
+  },
+  {
+   "question": "How many times does the letter e appear in the word bookkeeper?",
+   "right_answer": 3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter **e** appears **3 times** in the word **bookkeeper**."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 7.9,
+    "answer": "To determine how many times the letter **\"e\"** appears in the word **\"bookkeeper\"**, let's first write out the word and count the **\"e\"**s.\n\n### Step 1: Write the word\n**bookkeeper**\n\n### Step 2: Count the letter \"e\"\n\nLet's go through the word letter by letter:\n\n- b\n- o\n- o\n- k\n- k\n- e\n- e\n- p\n- e\n- r\n\nNow, let's count the number of **\"e\"**s:\n\n- The 6th letter: **e**\n- The 7th letter: **e**\n- The 9th letter: **e**\n\nThat’s a total of **3 \"e\"**s.\n\n### Final Answer:\n**3** times."
+   }
+  },
+  {
+   "question": "What is the average of 5652, 7315, 7699, 7759, 3962, 3825? Give it to one decimal place.",
+   "right_answer": 6035.3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.5,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 5652, 7315, 7699, 7759, 3962, and 3825 is **6035.3** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 14.8,
+    "answer": "We are asked to find the **average** of the numbers:\n\n**5652, 7315, 7699, 7759, 3962, 3825**\n\n---\n\n### Step 1: Add all the numbers\n\nLet's add them step by step:\n\n$$\n\\begin{align*}\n5652 + 7315 &= 12967 \\\\\n12967 + 7699 &= 20666 \\\\\n20666 + 7759 &= 28425 \\\\\n28425 + 3962 &= 32387 \\\\\n32387 + 3825 &= 36212 \\\\\n\\end{align*}\n$$\n\nSo, the **total sum** is **36212**.\n\n---\n\n### Step 2: Divide the total by the number of values\n\nThere are **6 numbers**, so:\n\n$$\n\\text{Average} = \\frac{36212}{6}\n$$\n\n$$\n\\frac{36212}{6} = 6035.333\\ldots\n$$\n\n---\n\n### Step 3: Round to **one decimal place**\n\n$$\n6035.333\\ldots \\approx 6035.3\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{6035.3}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 22 September 2026 to 27 April 2027?",
+   "right_answer": 217,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 217 days from 22 September 2026 to 27 April 2027."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 22.1,
+    "answer": "To find the number of days between **22 September 2026** and **27 April 2027**, we need to count the days in each month between those dates.\n\nLet's break it down month by month:\n\n---\n\n### From **22 September 2026** to **30 September 2026**  \n- September has 30 days  \n- Days from 22 September to 30 September = **30 - 22 + 1 = 9 days**\n\n---\n\n### **October 2026**  \n- October has 31 days  \n- All 31 days are counted\n\n---\n\n### **November 2026**  \n- November has 30 days  \n- All 30 days are counted\n\n---\n\n### **December 2026**  \n- December has 31 days  \n- All 31 days are counted\n\n---\n\n### **January 2027**  \n- January has 31 days  \n- All 31 days are counted\n\n---\n\n### **February ivery 2027**  \n- February has 28 days (2027 is not a leap year)  \n- All 28 days are counted\n\n---\n\n### **March 2027**  \n- March has 31 days  \n- All 31 days are counted\n\n---\n\n### **April 2027**  \n- April has 30 days  \n- Only **27 days** are counted (up to 27 April)\n\n---\n\nNow, let's add all these up:\n\n- **September**: 9 days  \n- **October**: 31  \n- **November**: 30  \n- **December**: 31  \n- **January**: 31  \n- **February**: 28  \n- **March**: 31  \n- **April**: 27  \n\nNow add them:\n\n$$\n9 + 31 + 30 + 31 + 31 + 28 + 31 + 27 = \\boxed{218} \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer: **218 days** from 22 September 2026 to 27 April 2027."
+   }
+  },
+  {
+   "question": "What is 40% of 6907?",
+   "right_answer": 2762.8,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.3,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "40% of 6907 is 2762.8."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 4.0,
+    "answer": "To find 40% of 6907, we can multiply 6907 by 0.40.\n\n$$\n40\\% \\text{ of } 6907 = 6907 \\times 0.40\n$$\n\n$$\n= 2762.8\n$$\n\n**Answer: 2762.8**"
+   }
+  },
+  {
+   "question": "A bill of 1496 rupees plus a 15% tip is split equally between 9 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 191,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.1,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **191 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.9,
+    "answer": "We are asked to calculate how much **each person** should pay when:\n\n- A **bill of 1496 rupees** is split among **9 people**.\n- A **15% tip** is added to the bill.\n- The **total amount** (bill + tip) is **split equally** among **9 people**.\n- The answer should be rounded to the **nearest rupee**.\n\n---\n\n### **Step 1: Calculate the tip amount**\n\nThe tip is 15% of the bill:\n\n$$\n\\text{Tip} = 1496 \\times 0.15 = 224.4 \\text{ rupees}\n$$\n\n---\n\n### **Step 2: Calculate the total amount to be split**\n\n$$\n\\text{Total} = \\text{Bill} + \\text{Tip} = 1496 + 224.4 = 1720.4 \\text{ rupees}\n$$\n\n---\n\n### **Step 3: Divide the total among 9 people**\n\n$$\n\\text{Amount per person} = \\frac{1720.4}{9} \\approx 191.1556\n$$\n\nRounded to the **nearest rupee**, this becomes:\n\n$$\n\\boxed{191} \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{191}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 6 October 1954?",
+   "right_answer": "Wednesday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1,
+    "tools": [],
+    "answer": "The day of the week for October 6, 1954, is Wednesday."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 38.2,
+    "answer": "To determine what day of the week October 6, 1954 was, we can use a method involving **Zeller's Congruence**, which is a formula to calculate the day of the week for any given date.\n\n---\n\n### **Zeller's Congruence Formula (for Gregorian calendar):**\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + d + \\left\\lfloor \\frac{d}{4} \\right\\rfloor + \\left\\lfloor \\frac{c}{4} \\right\\rfloor - 2c \\right) \\mod 7\n$$\n\nWhere:\n\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, ..., 6 = Friday)\n- $ q $ is the day of the month\n- $ m $ is the month (3 = March, 4 = April, ..., 14 = February)\n- $ d $ is the year (the last two digits of the year)\n- $ c $ is the century (the first two digits of the year)\n\n---\n\n### **Adjusting for January and February (if necessary)**\n\nSince we're dealing with **October 6, 1954**, the month is **10** and the year is **1954**. We don't need to adjust the month or year, as it's not January or February.\n\n---\n\n### **Plug in the values:**\n\n- $ q = 6 $ (day of the month)\n- $ m = 10 $ (month)\n- $ d = 54 $ (last two digits of the year)\n- $ c = 19 $ (first two digits of the year)\n\nNow plug into the formula:\n\n$$\nh = \\left( 6 + \\left\\lfloor \\frac{13(10 + 1)}{5} \\right\\rfloor + 54 + \\left\\lfloor \\frac{54}{4} \\right\\rfloor + \\left\\lfloor \\frac{19}{4} \\right\\rfloor - 2 \\times 19 \\right) \\mod 7\n$$\n\n---\n\n### **Simplify step by step:**\n\n1. $ \\left\\lfloor \\frac{13(11)}{5} \\right\\rfloor = \\left\\lfloor \\frac{143}{5} \\right\\rfloor = \\left\\lfloor 28.6 \\right\\rfloor = 28 $\n2. $ \\left\\lfloor \\frac{54}{4} \\right\\rfloor = \\left\\lfloor 13.5 \\right\\rfloor = 13 $\n3. $ \\left\\lfloor \\frac{19}{4} \\right\\rfloor = \\left\\lfloor 4.75 \\right\\rfloor = 4 $\n\nNow plug back in:\n\n$$\nh = (6 + 28 + 54 + 13 + 4 - 38) \\mod 7\n$$\n\n$$\nh = (6 + 28 + 54 + 13 + 4 - 38) = (107) \\mod 7\n$$\n\n$$\n107 \\mod 7 = 5\n$$\n\n---\n\n### **Interpret the result:**\n\n- $ h = 5 $\n- In Zeller's Congruence, $ h = 0 $ is **Saturday**, so:\n  - 0 = Saturday\n  - 1 = Sunday\n  - 2 = Monday\n  - 3 = Tuesday\n  - 4 = Wednesday\n  - 5 = **Thursday**\n\n---\n\n### ✅ **Final Answer:**\n\n**October 6, 1954 was a Thursday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter c appear in the word occurrence?",
+   "right_answer": 3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter **\"c\"** appears **3 times** in the word **\"occurrence\"**."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.2,
+    "answer": "Let's find out how many times the letter **\"c\"** appears in the word **\"occurrence\"**.\n\n### Step 1: Write the word\nThe word is: **o c c u r e n c e**\n\n### Step 2: Count the letter \"c\"\nNow, let's count how many times the letter **\"c\"** appears in this word.\n\n- The first letter is **\"o\"** (not \"c\")\n- The second letter is **\"c\"** (1)\n- The third letter is **\"c\"** (2)\n- The fourth letter is **\"u\"** (not \"c\")\n- The fifth letter is **\"r\"** (not \"c\")\n- The sixth letter is **\"e\"** (not \"c\")\n- The seventh letter is **\"n\"** (not \"c\")\n- The eighth letter is **\"c\"** (3)\n- The ninth letter is **\"e\"** (not \"c\")\n\n### Step 3: Total count\nThere are **3** instances of the letter **\"c\"** in the word **\"occurrence\"**.\n\n### Final Answer:\n**3 times**."
+   }
+  },
+  {
+   "question": "What is the average of 5464, 8522, 1104, 2458, 7668, 5614? Give it to one decimal place.",
+   "right_answer": 5138.3,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.6,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 5464, 8522, 1104, 2458, 7668, and 5614 is **5138.3** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 15.0,
+    "answer": "We are asked to find the **average** of the following numbers:\n\n**5464, 8522, 1104, 2458, 7668, 5614**\n\n---\n\n### Step 1: Add all the numbers together.\n\nLet's add them one by one:\n\n$$\n5464 + 8522 = 13986\n$$\n$$\n13986 + 1104 = 15090\n$$\n$$\n15090 + 2458 = 17548\n$$\n$$\n17548 + 7668 = 25216\n$$\n$$\n25216 + 5614 = 30830\n$$\n\nSo the **sum** is **30,830**.\n\n---\n\n### Step 2: Divide the sum by the number of values.\n\nThere are **6 numbers**, so:\n\n$$\n\\text{Average} = \\frac{30830}{6}\n$$\n\nNow divide:\n\n$$\n\\frac{30830}{6} = 5138.333\\ldots\n$$\n\n---\n\n### Step 3: Round to one decimal place.\n\n$$\n\\text{Average} = 5138.3\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{5138.3}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 16 July 2026 to 10 April 2027?",
+   "right_answer": 268,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 268 days from 16 July 2026 to 10 April 2027."
+   },
+   "plain_chat": {
+    "right": false,
+    "seconds": 33.2,
+    "answer": "To find the number of **days between 16 July 2026 and 10 April 2027**, we can count the days in each month between these dates.\n\n---\n\n### Step 1: Count the days from **16 July 2026 to 31 July 2026**\n\n- July has **31 days**.\n- From **16 July to 31 July** is:\n  $$\n  31 - 16 + 1 = 16 \\text{ days}\n  $$\n\n---\n\n### Step 2: Count the days in **August 2026**\n\n- August has **31 days**.\n\n---\n\n### Step 3: Count the days in **September 2026**\n\n- September has **30 days**.\n\n---\n\n### Step 4: Count the days in **October 2026**\n\n- October has **31 days**.\n\n---\n\n### Step 5: Count the days in **November 2026**\n\n- November has **30 days**.\n\n---\n\n### Step 6: Count the days in **December 2026**\n\n- December has **31 days**.\n\n---\n\n### Step 7: Count the days in **January 2027**\n\n- January has **31 days**.\n\n---\n\n### Step 8: Count the days in **February 2027**\n\n- February 2027 is **not a leap year**, so it has **28 days**.\n\n---\n\n### Step 9: Count the days in **March 2027**\n\n- March has **31 days**.\n\n---\n\n### Step 10: Count the days in **April 2027 up to 10 April**\n\n- From **1 to 10 April** is **10 days**.\n\n---\n\n### Now, add up all the days:\n\n$$\n\\begin{align*}\n\\text{July (16 July to 31 July)} & = 16 \\\\\n\\text{August} & = 31 \\\\\n\\text{September} & = 30 \\\\\n\\text{October} & = 31 \\\\\n\\text{November} & = 30 \\\\\n\\text{December} & = 31 \\\\\n\\text{January} & = 31 \\\\\n\\text{February} & = 28 \\\\\n\\text{March} & = 31 \\\\\n\\text{April (1 to 10)} & = 10 \\\\\n\\end{align*}\n$$\n\nNow sum these:\n\n$$\n16 + 31 + othy + 30 + 31 + 30 + 31 + 28 + 31 + 10\n$$\n\nLet's add step-by-step:\n\n$$\n16 + 31 = 47 \\\\\n47 + 30 = 77 \\\\\n77 + 31 = 108 \\\\\n108 + 30 = 138 \\\\\n138 + 31 = 169 \\\\\n169 + 28 = 197 \\\\\n197 + 31 = 228 \\\\\n228 + 10 = 238\n$$\n\n---\n\n### ✅ Final Answer:\n\n**238 days** from **16 July 2026 to 10 April 2027**."
+   }
+  },
+  {
+   "question": "What is 14% of 2110?",
+   "right_answer": 295.4,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.3,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "14% of 2110 is 295.4."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 7.0,
+    "answer": "To find 14% of 2110, we can use the formula:\n\n$$\n\\text{Percentage} = \\frac{\\text{Part}}{\\text{Whole}} \\times 100\n$$\n\nSo,\n\n$$\n14\\% \\text{ of } 2110 = \\frac{14}{100} \\times 2110\n$$\n\nFirst, simplify:\n\n$$\n\\frac{14}{100} = 0.14\n$$\n\nNow multiply:\n\n$$\n0.14 \\times 2110 = 295.4\n$$\n\n### Final Answer:\n$$\n\\boxed{295.4}\n$$"
+   }
+  },
+  {
+   "question": "A bill of 3457 rupees plus a 8% tip is split equally between 3 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 1245,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4.2,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person pays **1245 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 12.2,
+    "answer": "We are given a bill of **3457 rupees** plus an **8% tip**, and this total is **split equally among 3 people**. We need to find how much **each person pays**, to the nearest rupee.\n\n---\n\n### Step 1: Calculate the tip amount\n\nThe tip is 8% of the original bill:\n\n$$\n\\text{Tip} = 3457 \\times 0.08 = 276.56 \\text{ rupees}\n$$\n\n---\n\n### Step 2: Add the tip to the bill\n\n$$\n\\text{Total amount} = 3457 + 276.56 = 3733.56 \\text{ rupees}\n$$\n\n---\n\n### Step 3: Divide the total among 3 people\n\n$$\n\\text{Each person pays} = \\frac{3733.56}{3} = 1244.52 \\text{ rupees}\n$$\n\n---\n\n### Step 4: Round to the nearest rupee\n\n$$\n\\text{Each person pays: } \\boxed{1245} \\text{ rupees}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{1245}\n$$"
+   }
+  },
+  {
+   "question": "What day of the week is 10 September 2000?",
+   "right_answer": "Sunday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1,
+    "tools": [],
+    "answer": "The day of the week for 10 September 2000 was a Sunday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 30.2,
+    "answer": "To determine what day of the week September 10, 2000 was, we can use **Zeller's Congruence**, a well-known algorithm for calculating the day of the week for any given date.\n\n### Zeller's Congruence Formula for the Gregorian Calendar:\n\n$$\nh = \\left( q + \\left\\lfloor \\frac{13(m + 1)}{5} \\right\\rfloor + d + \\left\\lfloor \\frac{d}{4} \\right\\rfloor + \\left\\lfloor \\frac{c}{4} \\right\\rfloor - 2c \\right) \\mod 7\n$$\n\nWhere:\n- $ h $ is the day of the week (0 = Saturday, 1 = Sunday, 2 = Monday, ..., 6 = Friday)\n- $ q $ is the day of the month\n- $ m $ is the month (March = 3, ..., January = 13, February = 14)\n- $ d $ is the century (last two digits of the year)\n- $ c $ is the year of the century (first two digits of the year)\n\n### For the date **September 10, 2000**:\n\n- $ q = 10 $ (day of the month)\n- $ m = 9 $ (September)\n- $ d = 00 $ (last two digits of the year)\n- $ c = 20 $ (first two digits of the year)\n\nBut we need to adjust the month and year if the month is January or February. Since September is not January or February, we don’t need to adjust the year.\n\nNow plug the values into the formula:\n\n$$\nh = \\left( 10 + \\left\\lfloor \\frac{13(9 + 1)}{5} \\right\\rfloor + 00 + \\left\\lfloor \\frac{00}{4} \\right\\rfocious\n$$\n\nFirst, compute the terms step by step:\n\n- $ \\left\\lfloor \\frac{13(9 + 1)}{5} \\right\\rfloor = \\left\\lfloor \\frac{13 \\times 10}{5} \\right\\rfloor = \\left\\lfloor \\frac{130}{5} \\right\\rfloor = \\left\\lfloor 26 \\right\\rfloor = 26 $\n- $ \\left\\lfloor \\frac{00}{4} \\right\\rfloor = 0 $\n- $ \\left\\lfloor \\frac{20}{4} \\right\\rfloor = 5 $\n\nNow plug in:\n\n$$\nh = (10 + 26 + 0 + 5 - 40) \\mod 7 = (41 - 40) \\mod 7 = 1 \\mod 7\n$$\n\nSo $ h = 1 $, which corresponds to **Sunday**.\n\n### ✅ Final Answer:\n**September 10, 2000 was a Sunday.**"
+   }
+  },
+  {
+   "question": "How many times does the letter t appear in the word tennessee?",
+   "right_answer": 1,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter \"t\" appears **1 time** in the word \"tennessee\"."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 6.0,
+    "answer": "Let's count how many times the letter **\"t\"** appears in the word **\"tennessee\"**.\n\nFirst, write the word: **T E N N E S S E E**\n\nNow, let's go through the letters one by one and count the **\"t\"**s:\n\n- T → 1\n- E → no\n- N → no\n- N → no\n- E → no\n- S → no\n- S → no\n- E → no\n- E → no\n\nSo, the only **\"t\"** is at the beginning.\n\n### Answer: **1 time**."
+   }
+  },
+  {
+   "question": "What is the average of 524, 7318, 5189, 2797, 3635, 4758? Give it to one decimal place.",
+   "right_answer": 4036.8,
+   "locally_ai": {
+    "right": true,
+    "seconds": 6.8,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 524, 7318, 5189, 2797, 3635, and 4758 is **4036.8** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.6,
+    "answer": "To find the average of the numbers:  \n**524, 7318, 5189, 2797, 3635, 4758**\n\n---\n\n### Step 1: Add all the numbers together.\n\nLet's add them step by step:\n\n$$\n524 + 7318 = 7842\n$$\n$$\n7842 + 5189 = 13031\n$$\n$$\n13031 + 2797 = 15828\n$$\n$$\n15828 + 3635 = 19463\n$$\n$$\n19463 + 4758 = 24221\n$$\n\nSo, the **sum** is **24221**.\n\n---\n\n### Step 2: Divide the sum by the number of values.\n\nThere are **6 numbers**, so:\n\n$$\n\\text{Average} = \\frac{24221}{6} \\approx 4036.8333\n$$\n\n---\n\n### Step 3: Round to **one decimal place**.\n\n$$\n\\text{Average} \\approx \\boxed{4036.8}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{4036.8}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 22 January 2026 to 2 March 2026?",
+   "right_answer": 39,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.3,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 39 days from 22 January 2026 to 2 March 2026."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.5,
+    "answer": "To find out how many **days are there from 22 January 2026 to 2 March 2026**, we can count the days step by step.\n\n---\n\n### Step 1: Count the days from January 22 to January 31 (inclusive)\n\n- January has **31 days**\n- From **22 January to 31 January** (inclusive), that's:\n  \n  $$\n  31 - 22 + 1 = 10 \\text{ days}\n  $$\n\n---\n\n### Step 2: Count the days in February 2026\n\n- 2026 is **not a leap year**, so February has **28 days**\n\n---\n\n### Step 3: Count the days from 1 March to 2 March (inclusive)\n\n- That's **2 days** (1st and 2nd March)\n\n---\n\n### Step 4: Add all the days\n\n$$\n10 \\text{ (Jan)} + 28 \\text{ (Feb)} + 2 \\text{ (Mar)} = 40 \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{40} \\text{ days}\n$$"
+   }
+  },
+  {
+   "question": "What is 24% of 8801?",
+   "right_answer": 2112.24,
+   "locally_ai": {
+    "right": true,
+    "seconds": 2.2,
+    "tools": [
+     "calculator"
+    ],
+    "answer": "24% of 8801 is 2112.24."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 4.7,
+    "answer": "To find **24% of 8801**, we can calculate:\n\n$$\n24\\% \\text{ of } 8801 = 0.24 \\times 8801\n$$\n\nNow, let's compute that:\n\n$$\n0.24 \\times 8801 = 2112.24\n$$\n\n### Final Answer:\n$$\n\\boxed{2112.24}\n$$"
+   }
+  },
+  {
+   "question": "A bill of 7781 rupees plus a 5% tip is split equally between 5 people. How much does each person pay, to the nearest rupee?",
+   "right_answer": 1634,
+   "locally_ai": {
+    "right": true,
+    "seconds": 4,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "Each person should pay **1634 rupees** to the nearest rupee."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 11.8,
+    "answer": "We are asked to calculate how much each person pays when a **bill of 7781 rupees plus a 5% tip** is split equally among **5 people**, and the result should be to the **nearest rupee**.\n\n---\n\n### Step 1: Calculate the total amount including the tip\n\nThe original bill is **7781 rupees**. A **5% tip** is added on top of this.\n\n$$\n\\text{Tip} = 7781 \\times 0.05 = 389.05\n$$\n\n$$\n\\text{Total amount} = 7781 + 389.05 = 8170.05\n$$\n\n---\n\n### Step 2: Divide the total among 5 people\n\n$$\n\\text{Amount per person} = \\frac{8170.05}{5} = 1634.01\n$$\n\n---\n\n### Step 3: Round to the nearest rupee\n\n$$\n\\text{Rounded amount per person} = \\boxed{1634}\n$$\n\n---\n\n### ✅ Final Answer:\n$$\n\\boxed{1634}\n$$ rupees per person."
+   }
+  },
+  {
+   "question": "What day of the week is 19 January 2027?",
+   "right_answer": "Tuesday",
+   "locally_ai": {
+    "right": true,
+    "seconds": 1.1,
+    "tools": [],
+    "answer": "The day of the week for 19 January 2027 is Tuesday."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 33.6,
+    "answer": "To determine what day of the week January 19, 2027 falls on, we can use a **calendar reference** or a **date calculation method**.\n\n### Step-by-step approach:\n\nLet’s use **known reference dates** to determine the day of the week.\n\n#### Step 1: Use a known date close to 2027\n\nWe know that **January 1, 2023** was a **Sunday**.\n\nNow, we can count the number of days from **January 1, 2023** to **January 19, 2027**, and find the day of the week.\n\n#### Step 2: Count the number of years between 2023 and 2027\n\nFrom **2023 to 2027**, there are **4 full years**:\n\n- 2023 (not a leap year)\n- 2024 (leap year)\n- 2025 (not a leap year)\n- 2026 (not a leap year)\n- 2027 (not a leap year)\n\nSo, from **2023 to 2027**, there are **4 years**.\n\n#### Step 3: Count total days between 2023 and 2027\n\nWe count how many days from January 1, 2023, to January 19, 2027.\n\nLet’s break it down year by year:\n\n- From **January 1, 2023** to **January 1, 2024**: 365 days\n- From **January 1, 2024** to **January 1, 2025**: 366 days (2024 is a leap year)\n- From **January 1, 2025** to **January 1, 2026**: 365 days\n- From **January 什么呢，2026 to January 1, 2027**: 365 days\n\nNow, we want to find the day of the week for **January 19, 2027**, which is **18 days after January 1, 2027**.\n\nSo, we calculate how many days from **January 1, 2023** to **January 19, 2027**:\n\nLet’s sum the days:\n\n- 2023: 365 days\n- 2024: 366 days\n- 2025: 365 days\n- 2026: 365 days\n- January 19, 2027: 18 days\n\nTotal days = 365 + 366 + 365 + 365 + 18 = **1479 days**\n\nNow, divide 1479 by 7 to find the number of weeks and the remainder (which gives the day of the week).\n\n1479 ÷ 7 = 211 weeks and **2 days** remainder.\n\nSince **January 1, 2023** was a **Sunday**, adding 2 days brings us to **Tuesday**.\n\n### Final Answer:\n\n**January 19, 2027, is a Tuesday.** ✅\n\n> **Answer: Tuesday**."
+   }
+  },
+  {
+   "question": "How many times does the letter b appear in the word embarrassment?",
+   "right_answer": 1,
+   "locally_ai": {
+    "right": true,
+    "seconds": 3.6,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The letter **\"b\"** appears **1 time** in the word **\"embarrassment\"**."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 5.2,
+    "answer": "Let's find out how many times the letter **\"b\"** appears in the word **\"embarrassment\"**.\n\nFirst, write down the word:  \n**e m b a r r a s s m e n t**\n\nNow, let's count the occurrences of the letter **\"b\"**.\n\nLooking at the word:  \n**e m b a r r a s s m e n t**\n\nWe can see that the letter **\"b\"** appears **once**.\n\n### Final Answer:  \n**1 time**."
+   }
+  },
+  {
+   "question": "What is the average of 1476, 1895, 6261, 7739, 4632, 3885? Give it to one decimal place.",
+   "right_answer": 4314.7,
+   "locally_ai": {
+    "right": true,
+    "seconds": 7,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "The average of the numbers 1476, 1895, 6261, 7739, 4632, and 3885 is **4314.7** when rounded to one decimal place."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 13.7,
+    "answer": "To find the **average** of the numbers:\n\n**1476, 1895, 6261, 7739, 4632, 3885**\n\n---\n\n### Step 1: Add all the numbers together.\n\nLet's add them one by one:\n\n$$\n1476 + 1895 = 3371\n$$\n$$\n3371 + 6261 = 9632\n$$\n$$\n9632 + 7739 = 17371\n$$\n$$\n17371 + 4632 = 22003\n$$\n$$\n22003 + 3885 = 25888\n$$\n\nSo, the **sum** of the numbers is **25888**.\n\n---\n\n### Step 2: Divide by the number of values (which is 6):\n\n$$\n\\frac{25888}{6} = 4314.666\\ldots\n$$\n\n---\n\n### Step 3: Round to **one decimal place**:\n\n$$\n4314.666\\ldots \\approx 4314.7\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{4314.7}\n$$"
+   }
+  },
+  {
+   "question": "How many days are there from 22 January 2026 to 27 February 2026?",
+   "right_answer": 36,
+   "locally_ai": {
+    "right": true,
+    "seconds": 5.5,
+    "tools": [
+     "run_code"
+    ],
+    "answer": "There are 36 days from 22 January 2026 to 27 February 2026."
+   },
+   "plain_chat": {
+    "right": true,
+    "seconds": 12.1,
+    "answer": "To find out how many **days are there from 22 January 2026 to 27 February 2026**, we need to count the number of days from **22 January 2026 to 27 February 2026**, inclusive of both start and end dates.\n\n---\n\n### Step 1: Count the days in January (2026)\n\n- January has **31 days**.\n- From **22 January to 31 January**, that’s:\n\n$$\n31 - 22 + 1 = 10 \\text{ days}\n$$\n\n(We add 1 to include the 22nd.)\n\n---\n\n### Step 2: Count the days in February (2026)\n\n- 2026 is **not a leap year**, so February has **28 days**.\n- From **1 February to 27 February**, that’s:\n\n$$\n27 \\text{ days}\n$$\n\n---\n\n### Step 3: Add the days from both months\n\n$$\n10 \\text{ (January)} + 27 \\text{ (February)} = 37 \\text{ days}\n$$\n\n---\n\n### ✅ Final Answer:\n\n$$\n\\boxed{37} \\text{ days}\n$$"
+   }
+  }
+ ]
+}

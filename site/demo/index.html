@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locally AI, a demonstration</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%229%22 y=%2214%22 width=%2282%22 height=%2276%22 rx=%2236%22 fill=%22%23efe6dc%22/%3E%3Crect x=%2231%22 y=%2238%22 width=%2212%22 height=%2224%22 rx=%226%22 fill=%22%231b1714%22/%3E%3Crect x=%2257%22 y=%2238%22 width=%2212%22 height=%2224%22 rx=%226%22 fill=%22%231b1714%22/%3E%3C/svg%3E">
+<script src="demo-data.js"></script>
+<script src="demo-start.js"></script>
+<script src="boot.js"></script>
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js" defer></script>
+<script src="vendor/chart.umd.min.js" defer></script>
+<link rel="stylesheet" href="css/chat.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body class="empty">
+<div id="demoStrip" role="note"><a href="../index.html">Back</a><span><span class="more">This is a demonstration. The people and events are made up, the replies are written in advance, and no AI is running.</span><span class="less">A demonstration. No AI is running.</span></span><button type="button" id="demoAgain">Start over</button></div>
+
+
+<aside id="sidebar">
+  <nav id="rail" aria-label="Pages">
+    <div class="brand"><span class="bot-slot" data-size="36" data-boop="1"></span></div>
+    <button class="place" id="chatNav"><svg class="i" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span class="lb">Chat</span></button>
+    <div id="wsNav"></div>
+    <span class="push"></span>
+    <button class="place" id="statusBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="statusPanel"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.500"/><path d="M10 10h4v4h-4zM9.500 3v3M14.500 3v3M9.500 18v3M14.500 18v3M3 9.500h3M3 14.500h3M18 9.500h3M18 14.500h3"/></svg><span class="lb">Status</span><span class="dot" id="chipDot"></span></button>
+    <button class="place" id="openSettings"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="lb">Settings</span></button>
+  </nav>
+  <section id="chats" aria-label="Your chats">
+    <header><h2>Chats</h2>
+      <button class="icon-btn" id="newChat" title="New chat (Ctrl+Shift+O)" aria-label="New chat"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon-btn" id="collapseBtn" title="Hide the chat list (Ctrl+B)" aria-label="Hide the chat list"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></header>
+    <button class="finder" id="openFind"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg><span>Find anything</span><kbd>Ctrl K</kbd></button>
+    <div id="chatList"></div>
+  </section>
+</aside>
+
+<main id="main">
+  <button class="icon-btn" id="openSide" title="Show your chats (Ctrl+B)" aria-label="Show your chats">
+    <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+  </button>
+
+  <section id="hero">
+    <h1><span class="bot-slot" id="heroBot" data-size="64" data-boop="1"></span><span id="greeting">Hello</span></h1>
+  </section>
+
+  <header id="chatBar"><button id="chatTitle" title="Rename"></button><button class="icon-btn" id="chatMore" title="More" aria-haspopup="menu"><svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg></button></header>
+  <section id="ws" hidden></section>
+  <div id="scroller"><div id="thread"></div></div>
+  <div id="dock"><button id="toEnd" title="Go to the newest message"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><div class="inner" id="dockSlot"><div id="starters"></div></div></div>
+  <div id="home"></div>
+</main>
+<section id="canvas" aria-label="Canvas" hidden>
+  <header class="cv-head">
+    <span class="cv-kind" id="cvKind"></span>
+    <div class="cv-title" id="cvTitle"></div>
+    <div class="cv-ver"><button class="icon-btn" id="cvPrev" title="Previous version"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span id="cvVer"></span><button class="icon-btn" id="cvNext" title="Next version"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <button class="sbtn" id="cvEdit">Edit</button>
+    <button class="sbtn" id="cvCopy" title="Copy the content">Copy</button>
+    <button class="sbtn primary" id="cvDown" aria-haspopup="menu">Download</button>
+    <button class="icon-btn" id="cvClose" title="Close the canvas (it stays in this chat)"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="cv-body" id="cvBody"></div>
+</section>
+
+<div id="composerWrap">
+  <div class="composer" id="composer">
+    <div class="attachments" id="attachments"></div>
+    <div class="create-row" id="createRow"></div>
+    <div id="compLine"><textarea id="input" rows="1" placeholder="How can I help you today? Type / for skills and apps"></textarea></div>
+    <div class="meta-row">
+      <button class="icon-btn" id="attachBtn" title="Attach a file or picture" aria-label="Attach a file or picture">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      </button><input type="file" id="fileInput" accept="image/*,.pdf,.doc,.docx,.odt,.rtf,.txt,.md,.xls,.xlsx,.ods,.csv,.tsv,.ppt,.pptx,.odp,.json,.html,.htm,.xml,.yaml,.yml,.log,.py,.js,.ts,.java,.c,.cpp,.go,.rs,.sql,.tex" multiple hidden>
+      <button class="pill" id="toolsBtn" title="Tools the model may use">
+        <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span id="toolsLabel">Tools</span>
+      </button>
+      <button class="pill" id="createBtn" title="Make an image or a video">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>
+        <span id="createLabel">Create</span>
+      </button>
+      <button class="pill" id="skillBtn" title="Skill (saved instructions)">
+        <svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.2 5.5.8-4 3.9 1 5.6L12 15.8 7 18.5l1-5.6-4-3.9 5.5-.8z"/></svg>
+        <span id="skillLabel">Skill</span>
+      </button>
+      <span class="stat" id="stat"></span><span class="gap"></span>
+      <span id="room" hidden><span id="roomText"></span><i></i></span>
+      <button class="chip" id="modelChip">
+      <span class="dot" id="modelDot"></span><span id="modelName">Choose a model</span>
+      <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+      <button aria-label="Voice input" class="icon-btn" id="micBtn" title="Voice input (Ctrl+Shift+Space)" aria-pressed="false">
+        <svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button aria-label="Send" class="send" id="sendBtn" title="Send" disabled>
+        <svg class="i" viewBox="0 0 24 24" id="sendIcon"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="menu" id="modelMenu"></div>
+<div class="menu" id="toolsMenu"></div>
+<div class="menu" id="skillMenu"></div>
+<div class="menu" id="createMenu"></div>
+<div class="menu" id="pickMenu" role="listbox"></div>
+
+<div class="menu" id="statusPanel" role="dialog" aria-label="Status" tabindex="-1">
+  <header><b>On this computer</b><span><span class="dot" id="srvDot"></span><span id="srvText">Connecting…</span></span></header>
+  <div id="panelLive"></div>
+  <div id="panelEffort"></div>
+  <div id="panelParts"></div>
+  <footer><span class="dot" id="toolDot"></span><span id="toolText">Tools helper…</span></footer>
+  <p id="panelNote" role="status"></p>
+</div>
+<div id="settings" class="modalwrap">
+  <div class="dialog settings" role="dialog" aria-label="Settings">
+    <nav class="set-nav" id="setNav">
+      <h3>Settings</h3>
+      <button data-tab="general"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/></svg>General</button>
+      <button data-tab="agents"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>Agents</button>
+      <button data-tab="skills"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.5 5.2 5.5.8-4 3.9 1 5.6L12 15.8 7 18.5l1-5.6-4-3.9 5.5-.8z"/></svg>Skills</button>
+      <button data-tab="tools"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Tools &amp; plugins</button>
+      <button data-tab="connectors"><svg class="i" viewBox="0 0 24 24" ><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5"/></svg>Connectors</button>
+      <button data-tab="creations"><svg class="i" viewBox="0 0 24 24" ><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Creations</button>
+      <button data-tab="memory"><svg class="i" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 3.6 2.3 4.7.6.6.7 1.3.7 2.3h6c0-1 .1-1.7.7-2.3C16.8 12.6 18 11.2 18 9a6 6 0 0 0-6-6zM10 20h4"/></svg>Memory</button>
+      <button data-tab="voice"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Voice</button>
+      <button data-tab="models"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>Models</button>
+      <div class="spacer"></div>
+      <button data-tab="data"><svg class="i" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Data &amp; about</button>
+    </nav>
+    <div class="set-body" id="setBody"></div>
+  </div>
+</div>
+<div id="agentModal" class="modalwrap">
+  <div class="dialog">
+    <h3 id="agTitle">New agent</h3>
+    <label for="agName">Name</label>
+    <input id="agName" maxlength="40" placeholder="e.g. News researcher">
+    <label for="agDesc">What it's for (optional)</label>
+    <input id="agDesc" maxlength="90" placeholder="e.g. Finds today's news and cites sources">
+    <label>Model</label>
+    <div id="agModelSlot"></div>
+    <label>Skill</label>
+    <div id="agSkillSlot"></div>
+    <label>Tools</label>
+    <div class="chips" id="agTools"></div>
+    <div class="actions">
+      <button class="btn danger" id="agDelete">Delete</button>
+      <button class="btn" id="agCancel">Cancel</button>
+      <button class="btn primary" id="agSave">Save agent</button>
+    </div>
+  </div>
+</div>
+<div id="modal">
+  <div class="dialog">
+    <h3 id="dlgTitle">New skill</h3>
+    <label for="dlgName">Name</label>
+    <input id="dlgName" maxlength="40" placeholder="e.g. Physics tutor">
+    <label for="dlgText">Instructions — how the model should behave</label>
+    <textarea id="dlgText" placeholder="e.g. You are a patient physics tutor for a Class 12 student. Explain with simple examples, then give one practice question."></textarea>
+    <div class="actions">
+      <button class="btn danger" id="dlgDelete">Delete</button>
+      <button class="btn" id="dlgCancel">Cancel</button>
+      <button class="btn primary" id="dlgSave">Save skill</button>
+    </div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script src="extras.js"></script>
+<script src="sealed.js"></script>
+<script src="brain.js"></script>
+<script src="sitekit.js"></script>
+<script src="facts.js"></script>
+<script src="app.js"></script>
+<script src="slash.js"></script>
+<script src="chat.js"></script>
+<script src="workspace.js"></script>
+<script src="legal.js"></script>
+<script src="system.js"></script>
+<script src="shell.js"></script>
+<script src="demo-end.js"></script>
+</body>
+</html>

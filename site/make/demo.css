@@ -1,0 +1,8 @@
+/* The strip above the demonstration when it has the window to itself. */
+#demoStrip { position: fixed; inset: 0 0 auto 0; height: 44px; z-index: 90; display: flex; align-items: center; gap: 6px 18px; padding: 0 14px; background: #3b4ccb; color: #fff; font: 500 14px/1.25 Figtree, system-ui, sans-serif; }
+#demoStrip span { flex: 1; min-width: 0; } #demoStrip a, #demoStrip button { color: #fff; font: inherit; font-weight: 600; background: none; border: 0; padding: 12px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+#demoStrip :focus-visible { outline: 2px solid #fff; outline-offset: -4px; } #demoStrip .less { display: none; }
+html:not(.framed) body { height: calc(100dvh - 44px); margin-top: 44px; } .framed #demoStrip { display: none; }
+@media (max-width: 700px) { #demoStrip .more { display: none; } #demoStrip .less { display: inline; } }
+@media (max-width: 900px) { html:not(.framed) #canvas { top: 44px; } }
+@media (max-width: 760px) { #canvas #cvEdit, #canvas #cvCopy, #canvas .cv-ver { display: none; } body:has(#ws:not([hidden])) #openSide { display: none; } }

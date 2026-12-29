@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+<script>
+/* Pages the model writes run in here. The page around it gives this frame its own empty origin (sandbox without allow-same-origin) and the
+   rule above keeps it off the internet, so it can't see chats or files and can't send anything anywhere. */
+addEventListener("message", function first(e) {
+  if (e.source !== parent || !e.data || typeof e.data.html !== "string") return;
+  removeEventListener("message", first); const html = e.data.html; document.open(); document.write(html); document.close();
+});
+parent.postMessage({ sealed: "ready" }, "*");
+</script></head><body></body></html>

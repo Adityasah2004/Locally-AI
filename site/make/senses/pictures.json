@@ -1,0 +1,34 @@
+{
+ "boat": {
+  "prompt": "A small paper boat floating on a rain puddle in a quiet street, early morning light, reflections, photograph",
+  "secs": 113,
+  "size": [
+   896,
+   640
+  ]
+ },
+ "tea": {
+  "prompt": "Watercolour painting of a hill town above terraced tea gardens, soft mist, loose brushwork",
+  "secs": 173,
+  "size": [
+   896,
+   640
+  ]
+ },
+ "poster": {
+  "prompt": "A bold flat poster of a round loaf of bread, with the words \"OPEN SUNDAY\" in large letters, two colours",
+  "secs": 185,
+  "size": [
+   896,
+   640
+  ]
+ },
+ "fox": {
+  "prompt": "A sleepy clay fox reading a tiny book under a lamp, stop-motion style, warm light",
+  "secs": 186,
+  "size": [
+   896,
+   640
+  ]
+ }
+}

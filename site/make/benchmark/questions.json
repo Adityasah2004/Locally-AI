@@ -1,0 +1,302 @@
+[
+{
+"kind": "Percentages",
+"q": "What is 25% of 4096?",
+"a": 1024.0
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 8556 rupees plus a 8% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+"a": 2310
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 19 November 2037?",
+"a": "Thursday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter a appear in the word banana?",
+"a": 3
+},
+{
+"kind": "Averages",
+"q": "What is the average of 621, 8707, 8172, 3037, 9515, 1002? Give it to one decimal place.",
+"a": 5175.7
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 3 November 2026 to 15 June 2027?",
+"a": 224
+},
+{
+"kind": "Percentages",
+"q": "What is 46% of 7952?",
+"a": 3657.92
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 6984 rupees plus a 12% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+"a": 1956
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 19 September 1986?",
+"a": "Friday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter c appear in the word committee?",
+"a": 1
+},
+{
+"kind": "Averages",
+"q": "What is the average of 1343, 5829, 7496, 6552, 8661, 7380? Give it to one decimal place.",
+"a": 6210.2
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 18 February 2026 to 8 November 2026?",
+"a": 263
+},
+{
+"kind": "Percentages",
+"q": "What is 15% of 1628?",
+"a": 244.2
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 5296 rupees plus a 5% tip is split equally between 7 people. How much does each person pay, to the nearest rupee?",
+"a": 794
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 21 September 2034?",
+"a": "Thursday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter s appear in the word Mississippi?",
+"a": 4
+},
+{
+"kind": "Averages",
+"q": "What is the average of 5785, 9718, 8309, 9158, 9867, 4995? Give it to one decimal place.",
+"a": 7972.0
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 13 March 2026 to 9 November 2026?",
+"a": 241
+},
+{
+"kind": "Percentages",
+"q": "What is 19% of 3946?",
+"a": 749.74
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 2368 rupees plus a 10% tip is split equally between 9 people. How much does each person pay, to the nearest rupee?",
+"a": 289
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 25 March 2048?",
+"a": "Wednesday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter r appear in the word strawberry?",
+"a": 3
+},
+{
+"kind": "Averages",
+"q": "What is the average of 9828, 2086, 162, 2825, 8384, 8751? Give it to one decimal place.",
+"a": 5339.3
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 25 August 2026 to 9 December 2026?",
+"a": 106
+},
+{
+"kind": "Percentages",
+"q": "What is 25% of 5998?",
+"a": 1499.5
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 1727 rupees plus a 10% tip is split equally between 4 people. How much does each person pay, to the nearest rupee?",
+"a": 475
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 16 May 1966?",
+"a": "Monday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter s appear in the word assessment?",
+"a": 4
+},
+{
+"kind": "Averages",
+"q": "What is the average of 7098, 5829, 6440, 9793, 1630, 3443? Give it to one decimal place.",
+"a": 5705.5
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 28 September 2026 to 26 November 2026?",
+"a": 59
+},
+{
+"kind": "Percentages",
+"q": "What is 10% of 3257?",
+"a": 325.7
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 2940 rupees plus a 5% tip is split equally between 8 people. How much does each person pay, to the nearest rupee?",
+"a": 386
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 8 April 2010?",
+"a": "Thursday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter l appear in the word parallel?",
+"a": 3
+},
+{
+"kind": "Averages",
+"q": "What is the average of 3334, 648, 1632, 1852, 7559, 4256? Give it to one decimal place.",
+"a": 3213.5
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 6 February 2026 to 10 May 2026?",
+"a": 93
+},
+{
+"kind": "Percentages",
+"q": "What is 28% of 9492?",
+"a": 2657.76
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 3092 rupees plus a 10% tip is split equally between 6 people. How much does each person pay, to the nearest rupee?",
+"a": 567
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 7 July 2025?",
+"a": "Monday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter e appear in the word bookkeeper?",
+"a": 3
+},
+{
+"kind": "Averages",
+"q": "What is the average of 5652, 7315, 7699, 7759, 3962, 3825? Give it to one decimal place.",
+"a": 6035.3
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 22 September 2026 to 27 April 2027?",
+"a": 217
+},
+{
+"kind": "Percentages",
+"q": "What is 40% of 6907?",
+"a": 2762.8
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 1496 rupees plus a 15% tip is split equally between 9 people. How much does each person pay, to the nearest rupee?",
+"a": 191
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 6 October 1954?",
+"a": "Wednesday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter c appear in the word occurrence?",
+"a": 3
+},
+{
+"kind": "Averages",
+"q": "What is the average of 5464, 8522, 1104, 2458, 7668, 5614? Give it to one decimal place.",
+"a": 5138.3
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 16 July 2026 to 10 April 2027?",
+"a": 268
+},
+{
+"kind": "Percentages",
+"q": "What is 14% of 2110?",
+"a": 295.4
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 3457 rupees plus a 8% tip is split equally between 3 people. How much does each person pay, to the nearest rupee?",
+"a": 1245
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 10 September 2000?",
+"a": "Sunday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter t appear in the word tennessee?",
+"a": 1
+},
+{
+"kind": "Averages",
+"q": "What is the average of 524, 7318, 5189, 2797, 3635, 4758? Give it to one decimal place.",
+"a": 4036.8
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 22 January 2026 to 2 March 2026?",
+"a": 39
+},
+{
+"kind": "Percentages",
+"q": "What is 24% of 8801?",
+"a": 2112.24
+},
+{
+"kind": "Splitting a bill",
+"q": "A bill of 7781 rupees plus a 5% tip is split equally between 5 people. How much does each person pay, to the nearest rupee?",
+"a": 1634
+},
+{
+"kind": "Days of the week",
+"q": "What day of the week is 19 January 2027?",
+"a": "Tuesday"
+},
+{
+"kind": "Counting letters",
+"q": "How many times does the letter b appear in the word embarrassment?",
+"a": 1
+},
+{
+"kind": "Averages",
+"q": "What is the average of 1476, 1895, 6261, 7739, 4632, 3885? Give it to one decimal place.",
+"a": 4314.7
+},
+{
+"kind": "Days between dates",
+"q": "How many days are there from 22 January 2026 to 27 February 2026?",
+"a": 36
+}
+]
