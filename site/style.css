@@ -159,3 +159,10 @@ footer { padding: 2.5rem .5rem; display: flex; flex-wrap: wrap; gap: .5rem 3rem;
 .paper .doc td { background: #fff; } @media (min-width: 52rem) { .paper { height: 31.5rem; } }
 .paper .fine { color: var(--soft); } .cells tbody tr > td[data-n] { background: #f3f4fd; vertical-align: middle; } .cells input { background: none; }
 @media (max-width: 52rem) { .cells { font-size: .875rem; } .cells thead th:nth-child(3) { width: 40%; } .cells thead th:nth-child(4) { width: 24%; } .cells td, .cells input { padding-inline: .4rem; } }
+
+/* scrollbars: a floating pill without arrows or a track. Chrome, Edge and Safari use the first part, Firefox the second. */
+html { --bar: #a3a9ba; --bar-on: #6d7489; } pre { --bar: rgb(255 255 255 / .3); --bar-on: rgb(255 255 255 / .55); }
+:is(html, .paper > div, .wide, pre)::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; } :is(html, .paper > div, .wide, pre)::-webkit-scrollbar-button { display: none; } :is(html, .paper > div, .wide, pre)::-webkit-scrollbar-corner { background: transparent; }
+:is(html, .paper > div, .wide, pre)::-webkit-scrollbar-thumb { background: var(--bar) content-box; border: 3px solid transparent; border-radius: 99px; min-height: 3.5rem; } :is(html, .paper > div, .wide, pre)::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: var(--bar-on); }
+@supports not selector(::-webkit-scrollbar) { html, .paper > div, .wide, pre { scrollbar-width: thin; scrollbar-color: var(--bar) transparent; } }
+@media (prefers-contrast: more) { html { --bar: var(--ink); --bar-on: var(--ink); } pre { --bar: #fff; --bar-on: #fff; } }
