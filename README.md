@@ -6,7 +6,9 @@ A free Linux app that runs AI models on your own computer. It finds the models y
 
 [![Releases](https://adityasah2004.github.io/Locally-AI/downloads.svg)](https://github.com/Adityasah2004/Locally-AI/releases)
 
-![The chat page. Under the message box it shows what's next, what's due and what's new.](site/img/home.webp)
+![Three requests in the app: what's on the calendar tomorrow, a chart of daily steps, and a website for a pottery class.](site/img/demo.gif)
+
+*Recorded in the [live demo](https://adityasah2004.github.io/Locally-AI/), which uses made-up data and replies written in advance. In the app, your own model answers.*
 
 ## Install
 
@@ -88,7 +90,7 @@ These have no dates, and the order may change.
 - [ ] Work on files in a folder you choose, and show each change before saving it
 - [ ] Better use of bigger models on bigger cards
 
-You can help with the first group by trying the app and [reporting what happened](https://github.com/Adityasah2004/Locally-AI/issues). To suggest something else, open an issue.
+You can help with the first group by trying the app and saying [which hardware it worked on](https://github.com/Adityasah2004/Locally-AI/discussions). For code, start with a [good first issue](https://github.com/Adityasah2004/Locally-AI/labels/good%20first%20issue). To suggest something else, open an issue.
 
 ## What leaves your computer
 
