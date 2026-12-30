@@ -58,17 +58,35 @@ The [changelog](CHANGELOG.md) lists every change, fix and known problem.
 
 ## Plans
 
-These come next. They have no dates yet.
+The goal is an assistant like Claude or ChatGPT that runs on your own computer, knows your work, and keeps everything it learns in files you control.
 
-- [ ] Test on AMD and Intel graphics cards
-- [ ] Test the `.deb` on a real Ubuntu, Debian or Mint desktop
-- [ ] Test with a real mail account
-- [ ] Automatic updates
-- [ ] Signed downloads
-- [ ] Better answers when an amount is split unevenly
-- [ ] Better diagrams from small models
+These have no dates, and the order may change.
 
-You can help with the first three by trying the app and [reporting what happened](https://github.com/Adityasah2004/Locally-AI/issues). To suggest something else, open an issue.
+**First, make it solid**
+
+- [ ] Test on AMD and Intel graphics cards, and on cards with more memory
+- [ ] Test the `.deb` on a real desktop, and mail with a real account
+- [ ] Automatic updates and signed downloads
+
+**Your data**
+
+- [ ] One export with everything: chats, notes, calendar, memory and files, in formats other programs can open
+- [ ] A page that shows all the data the app keeps, where you can open or delete any of it
+- [ ] Bring in your old chats from Claude and ChatGPT
+
+**Knows your work**
+
+- [ ] Projects: a place for each piece of work, with its own chats, files, instructions and memory
+- [ ] Ask questions about a whole folder of your documents, with links to the pages it used
+- [ ] A morning summary of your calendar, to-dos, mail and news
+
+**Does more for you**
+
+- [ ] Longer jobs: it writes a plan, you approve it, and it works through the steps
+- [ ] Work on files in a folder you choose, and show each change before saving it
+- [ ] Better use of bigger models on bigger cards
+
+You can help with the first group by trying the app and [reporting what happened](https://github.com/Adityasah2004/Locally-AI/issues). To suggest something else, open an issue.
 
 ## What leaves your computer
 
