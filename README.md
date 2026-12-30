@@ -2,7 +2,7 @@
 
 A free Linux app that runs AI models on your own computer. It finds the models you already have, picks one for each request, and lets it use your calendar, mail, notes and files.
 
-**[Website and live demo](https://adityasah2004.github.io/Locally-AI/)** | **[Download](https://github.com/Adityasah2004/Locally-AI/releases/latest)** | [Changelog](CHANGELOG.md)
+**[Website and live demo](https://adityasah2004.github.io/Locally-AI/)** | **[Download](https://github.com/Adityasah2004/Locally-AI/releases/latest)** | [What's new](#whats-new) | [Plans](#plans)
 
 ![The chat page. Under the message box it shows what's next, what's due and what's new.](site/img/home.webp)
 
@@ -44,6 +44,31 @@ On the first start, a setup guide lists every file it will download with its siz
 - **Compare.** Two models answer without names and you vote.
 
 [GUIDE.md](GUIDE.md) explains each part.
+
+## What's new
+
+**0.1.0, 29 December 2026.** The first release as an installable app.
+
+- AppImage for any 64-bit Linux, and a `.deb` for Ubuntu, Debian and Mint
+- Setup guide that shows every download with its size and source, and finds models you already have
+- Canvas, charts and small widgets in replies
+- Memory, voice, pictures and scheduled jobs
+
+The [changelog](CHANGELOG.md) lists every change, fix and known problem.
+
+## Plans
+
+These come next. They have no dates yet.
+
+- [ ] Test on AMD and Intel graphics cards
+- [ ] Test the `.deb` on a real Ubuntu, Debian or Mint desktop
+- [ ] Test with a real mail account
+- [ ] Automatic updates
+- [ ] Signed downloads
+- [ ] Better answers when an amount is split unevenly
+- [ ] Better diagrams from small models
+
+You can help with the first three by trying the app and [reporting what happened](https://github.com/Adityasah2004/Locally-AI/issues). To suggest something else, open an issue.
 
 ## What leaves your computer
 
