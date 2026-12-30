@@ -11,7 +11,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 REPO = "Adityasah2004/Locally-AI"
-SHOW_FROM = 100   # 0 shows the number from the start
+SHOW_FROM = 0   # for example, 100 hides the number until there are 100 downloads
 
 
 def releases():
