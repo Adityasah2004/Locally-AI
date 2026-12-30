@@ -166,3 +166,4 @@ html { --bar: #a3a9ba; --bar-on: #6d7489; } pre { --bar: rgb(255 255 255 / .3); 
 :is(html, .paper > div, .wide, pre)::-webkit-scrollbar-thumb { background: var(--bar) content-box; border: 3px solid transparent; border-radius: 99px; min-height: 3.5rem; } :is(html, .paper > div, .wide, pre)::-webkit-scrollbar-thumb:is(:hover, :active) { background-color: var(--bar-on); }
 @supports not selector(::-webkit-scrollbar) { html, .paper > div, .wide, pre { scrollbar-width: thin; scrollbar-color: var(--bar) transparent; } }
 @media (prefers-contrast: more) { html { --bar: var(--ink); --bar-on: var(--ink); } pre { --bar: #fff; --bar-on: #fff; } }
+.fetched { margin-top: 1.25rem; font-weight: 600; }

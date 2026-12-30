@@ -4,6 +4,8 @@ A free Linux app that runs AI models on your own computer. It finds the models y
 
 **[Website and live demo](https://adityasah2004.github.io/Locally-AI/)** | **[Download](https://github.com/Adityasah2004/Locally-AI/releases/latest)** | [What's new](#whats-new) | [Plans](#plans)
 
+[![Releases](https://adityasah2004.github.io/Locally-AI/downloads.svg)](https://github.com/Adityasah2004/Locally-AI/releases)
+
 ![The chat page. Under the message box it shows what's next, what's due and what's new.](site/img/home.webp)
 
 ## Install
